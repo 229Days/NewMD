@@ -230,7 +230,7 @@ CSS 里。
 **代价**：位置与文件名由读者在系统对话框里选，应用管不到 —— 「另存为 PDF」实际是「打印成 PDF」。
 iframe 打印在 jsdom 里测不到，进手测清单。
 
-> **落地补记（2026-10-16，切片 ④）**：整条后端就是 `printHtml(html)`，住在
+> **落地补记（2026-12-09，切片 ④）**：整条后端就是 `printHtml(html)`，住在
 > `packages/export/src/print.ts`，从包的 barrel 导出 —— 它不产出任何字符串，所以「PDF 后端」不是
 > 第四个渲染器，而是 HTML 页面的第二条出口。
 >
@@ -274,7 +274,7 @@ print` 里撤掉正文的屏幕边距（页边就是边距）、让标题跟着�
 （png/jpg/gif/bmp，以及吃不吃 SVG）**本 ADR 没有核实到** —— 网络被挡，这一条落地第一天就要用一个
 最小测试钉住，别把方案建在记忆上。
 
-> **落地补记（2026-10-16，切片 ⑥）**：后端是 `renderDocumentDocx(markdown, { title, settings,
+> **落地补记（2026-12-09，切片 ⑥）**：后端是 `renderDocumentDocx(markdown, { title, settings,
 docPath })`（`packages/export/src/docx.ts`），返回 `{ bytes, report }`；应用侧走
 > `writeBinaryFile`，与 Markdown 后端同一条通路。
 >
@@ -311,7 +311,7 @@ zip 依赖（倾向零依赖的小库）。
 **理由**：这是一个「把一篇文档连同它的资源一起交出去」的动作，与 §2.8 的文件夹工作区模型一致。它
 不需要 HTML 序列化器，所以可以独立于 §2.6 落地。
 
-> **落地补记（2026-10-16，切片 ⑤）**：后端是 `renderDocumentMarkdown(markdown, { fileName, docPath })`
+> **落地补记（2026-12-09，切片 ⑤）**：后端是 `renderDocumentMarkdown(markdown, { fileName, docPath })`
 > （`packages/export/src/markdown.ts`），返回 `{ bytes, report }`；应用侧走 `writeBinaryFile` ——
 > 四条后端里唯一写字节的一条。
 >
@@ -346,7 +346,7 @@ zip 依赖（倾向零依赖的小库）。
 **代价**：四份实现（两个模式 × 两个引擎），且打字机模式的滚动在 jsdom 里测不到（没有布局），进手
 测清单。
 
-> **落地补记（2026-10-16，切片 ⑦）**：两个模式都落在 `MarkdownEditorHandle` 上（`setFocusMode` /
+> **落地补记（2026-12-09，切片 ⑦）**：两个模式都落在 `MarkdownEditorHandle` 上（`setFocusMode` /
 > `setTypewriterMode`），两个引擎各实现一次，`editor/surface.ts` 在换引擎时把开关带过去 —— 与
 > `spellcheck` 同一套做法。设置项进 `AppSettings`（`focusMode` / `typewriterMode`，默认关）。
 >
@@ -375,7 +375,7 @@ zip 依赖（倾向零依赖的小库）。
 
 **代价**：中文文档的拼写检查实际上是一个空开关。界面上说清楚了。
 
-> **落地补记（2026-10-16，切片 ⑧）**：设置面板多了「拼写检查」开关与它下面那句话；开关写
+> **落地补记（2026-12-09，切片 ⑧）**：设置面板多了「拼写检查」开关与它下面那句话；开关写
 > `AppSettings.spellcheck`，`EditorPane` 早就在看这个设置，引擎侧的 `setSpellcheck` 与被契约测试
 > 钉住的行为都是 M2 的现成通路 —— 这一片补的是**唯一缺的那一端**，不是新机制。
 >
@@ -476,8 +476,10 @@ ADR-0001 §2.11「设置面板可改」的直接兑现。
   里只能写成跳出解压目录的条目，所以那条后端报 `outside` 而不是猜一个位置；改正文让它指到包里是
   「原文原样」这条承诺的反面。要支持它得先决定压缩包允许长成什么形状。
 - **两个新依赖都已落地**：`fflate`（切片 ⑤）与 `docx`（切片 ⑥），两者都不再往下拉依赖。
-- **打包安装没有验过**：`pnpm tauri build` 从来没跑过，产物能不能装、装完能不能跑，是 ⑨ 的内容而
-  不是假设。ADR-0001 §6 未决问题 2（代码签名与自动更新）**保持开放**。
+- **打包安装没有验过**：`pnpm tauri build` 第一次试跑（切片 ⑨）**撞在环境上** —— 本机没有 MSVC
+  C++ 生成工具，cargo 的链接阶段解析到了 Git 自带的 GNU `link.exe`，于是所有构建脚本链接失败。
+  不是代码问题，也没有为它改动源码；产物能不能装、装完能不能跑仍未验收。ADR-0001 §6 未决问题 2
+  （代码签名与自动更新）**保持开放**。
 - **golden 语料不需要新增**：这一档不碰序列化器，也不引入新的 Markdown 写法（HANDOFF §2 约束 2 的
   分界）—— 唯一的例外是依赖与包的变化，都不在语法面上。
 

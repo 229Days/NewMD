@@ -19,6 +19,7 @@ pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
+pnpm tauri build   ❌ 环境阻塞：缺 MSVC C++ 生成工具（HANDOFF §3.19）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -40,6 +41,8 @@ golden             21 个语料，6 个带 .expected.md
 - [x] **⑧ 拼写检查开关**（§2.13）—— `d8d9aa3`。验收仍欠真机：开关生效、刷新后保留；
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
 - [ ] **⑨ 打包安装**（§2.15）—— `pnpm tauri build`，NSIS + MSI。
+      **已试跑一次，卡在环境**：本机没有 MSVC C++ 生成工具（`link.exe` 解析到了 Git 自带的 GNU
+      link）。先装 VS Build Tools 的「使用 C++ 的桌面开发」，再跑（HANDOFF §3.19 有完整步骤）。
       验收见 §4 的最后一项。
 
 ---
@@ -93,6 +96,8 @@ golden             21 个语料，6 个带 .expected.md
 - [ ] **发布渠道** —— GitHub Releases，还是只在本机分发。
 - [ ] **架构与运行时** —— x64 是默认；ARM64 要不要；WebView2 走系统自带还是 bootstrapper。
 - [ ] **安装包验收** —— 见 §2 最后一条；它同时是 ⑨ 的验收。
+- [ ] **构建环境** —— 本机缺 MSVC C++ 生成工具（Rust 的 MSVC 工具链链接时需要）；装 VS Build Tools
+      的「使用 C++ 的桌面开发」，并从 x64 Native Tools 命令行跑打包（HANDOFF §3.19）。
 
 ---
 
@@ -129,6 +134,7 @@ golden             21 个语料，6 个带 .expected.md
 
 三个真正的风险，按顺序：
 
-1. **`pnpm tauri build` 从没跑过**（⑨）—— 第一次可能是 1 次，也可能是 3 次。
+1. **`pnpm tauri build` 第一次跑就撞在环境上**（⑨）—— 缺 MSVC C++ 生成工具，不是代码问题；
+   装好之后仍可能遇到 1–3 次的打包问题（WebView2 运行时、NSIS/MSI、图标与权限）。
 2. **没有任何 E2E，所有 ✅ 都没经过人眼** —— 手测一轮大概率还能挖出东西，留出修复时间。
 3. **不签名就会被 SmartScreen 拦** —— 这是发行决策，早定早省事。
