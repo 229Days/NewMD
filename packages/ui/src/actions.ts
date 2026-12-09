@@ -19,7 +19,12 @@ import {
   useWorkspace,
 } from "@newmd/core";
 import { saveLocalImage } from "@newmd/core/editor";
-import { printHtml, renderDocumentHtml, renderDocumentMarkdown } from "@newmd/export";
+import {
+  printHtml,
+  renderDocumentDocx,
+  renderDocumentHtml,
+  renderDocumentMarkdown,
+} from "@newmd/export";
 import { confirmAction } from "./dialog";
 
 /** The part of an error worth showing: what went wrong, not its stack. */
@@ -346,6 +351,53 @@ export async function handleExportMarkdown(): Promise<void> {
       // The document keeps its own name inside the archive: it is the same
       // file, and a reader who extracts it should find what the author had.
       fileName,
+      docPath: docPath ?? undefined,
+    });
+    await platform.writeBinaryFile(chosen, bytes);
+
+    const name = platform.pathFileName(chosen) ?? chosen;
+    const leftBehind = exported.images.length;
+    useUi
+      .getState()
+      .notify(
+        leftBehind === 0 ? "success" : "info",
+        leftBehind === 0
+          ? t("actions.exported", { name })
+          : t("actions.exportedWithImages", { name, count: leftBehind }),
+      );
+  });
+}
+
+/**
+ * Write the document out as a Word file (ADR-0005 §2.10).
+ *
+ * Same path as the other bytes export: dialog, build, write. What is different
+ * is what the reader is promised — a `.docx` carries the *structure*, and the
+ * two places it deliberately does not are reported only when a picture stayed
+ * behind; a formula's LaTeX source and an undrawn diagram's source are visible
+ * in the document itself, which is what the ADR chose them to be.
+ *
+ * `settings` travels for the same reason it travels to the HTML page: the
+ * document's body type is the reader's, not this writer's.
+ */
+export async function handleExportDocx(): Promise<void> {
+  const doc = useEditor.getState().doc;
+  if (doc === null) return;
+
+  const { content, path: docPath, fileName } = doc;
+
+  await report("actions.exportDocx", async () => {
+    const platform = getPlatform();
+    const base = exportBaseName(fileName);
+
+    const chosen = await platform.pickSavePath(`${base}.docx`, [
+      { name: t("common.docx"), extensions: ["docx"] },
+    ]);
+    if (chosen === null) return;
+
+    const { bytes, report: exported } = await renderDocumentDocx(content, {
+      title: base,
+      settings: useSettings.getState().settings,
       docPath: docPath ?? undefined,
     });
     await platform.writeBinaryFile(chosen, bytes);

@@ -15,6 +15,7 @@ export { confirmAction, useDialog, type ConfirmOptions, type DialogAnswer } from
 export {
   handleCloseDocument,
   handleExportHtml,
+  handleExportDocx,
   handleExportMarkdown,
   handleExportPdf,
   handleNewDocument,

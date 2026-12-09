@@ -27,6 +27,7 @@ export type HotkeyActionId =
   | "exportHtml"
   | "exportPdf"
   | "exportMarkdown"
+  | "exportDocx"
   | "find"
   | "replace"
   | "insertImage"
@@ -108,6 +109,13 @@ export const HOTKEY_ACTIONS: readonly HotkeyAction[] = [
     // no dialog between the reader and the file beyond where to put it.
     defaultBinding: "Mod+Shift+M",
     labelKey: "hotkeys.exportMarkdown",
+    firesInEditable: true,
+  },
+  {
+    id: "exportDocx",
+    // D for the document format Word owns; the last of the four export chords.
+    defaultBinding: "Mod+Shift+D",
+    labelKey: "hotkeys.exportDocx",
     firesInEditable: true,
   },
   { id: "find", defaultBinding: "Mod+F", labelKey: "hotkeys.find", firesInEditable: true },

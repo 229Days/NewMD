@@ -28,6 +28,14 @@ export { renderDocumentHtml } from "./html";
 export { printHtml } from "./print";
 export type { DocumentHtmlOptions, HtmlExport, HtmlExportReport, HtmlImageNotice } from "./html";
 export type { ImageReason } from "./images";
+export { renderDocumentDocx } from "./docx";
+export type {
+  DocumentDocxOptions,
+  DocxExport,
+  DocxExportReport,
+  DocxImageNotice,
+  DocxImageReason,
+} from "./docx";
 export { renderDocumentMarkdown } from "./markdown";
 export type {
   DocumentMarkdownOptions,

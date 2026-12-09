@@ -2,6 +2,7 @@ import { formatChord, isDocumentDirty, useEditor, useSettings, useUi } from "@ne
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   handleCloseDocument,
+  handleExportDocx,
   handleExportHtml,
   handleExportMarkdown,
   handleExportPdf,
@@ -97,6 +98,9 @@ function ExportMenu() {
     // rendering of it, which is why it is last: it is the "take my document
     // with me" option, not a format (ADR-0005 §2.11).
     { id: "markdown", label: t("export.markdown"), run: handleExportMarkdown },
+    // The last of the four backends: the one whose output is a document format
+    // rather than a page or the document itself (ADR-0005 §2.10).
+    { id: "docx", label: t("export.docx"), run: handleExportDocx },
   ];
 
   return (

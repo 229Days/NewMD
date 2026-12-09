@@ -163,6 +163,9 @@ importers:
       '@newmd/core':
         specifier: workspace:*
         version: link:../core
+      docx:
+        specifier: ^9.16.2
+        version: 9.16.2
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -1513,6 +1516,10 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
+
+  docx@9.16.2:
+    resolution: {integrity: sha512-fAfSwHxuZMad4f3c8A58mATZIv9SV4bm2rDBoFHvUaGdeT06SvJpLY0Q+eJAvCNCnIISQr1Hmu740y83WJa77w==}
+    engines: {node: '>=16'}
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
@@ -3724,6 +3731,12 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
+
+  docx@9.16.2:
+    dependencies:
+      '@types/node': 26.6.3
+      fflate: 0.8.4
+      nanoid: 6.0.1
 
   dom-accessibility-api@0.5.16: {}
 

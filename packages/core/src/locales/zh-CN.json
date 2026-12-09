@@ -5,6 +5,7 @@
   "common": {
     "cancel": "取消",
     "dismiss": "关闭",
+    "docx": "Word 文档",
     "html": "HTML 网页",
     "loading": "加载中…",
     "markdown": "Markdown",
@@ -106,6 +107,7 @@
   },
   "actions": {
     "expandFolder": "展开文件夹",
+    "exportDocx": "导出为 Word",
     "exportHtml": "导出为 HTML",
     "exportMarkdown": "导出为 Markdown",
     "exportPdf": "导出为 PDF",
@@ -133,6 +135,7 @@
   "hotkeys": {
     "capturing": "请按下新的快捷键",
     "closeDocument": "关闭文档",
+    "exportDocx": "导出为 Word",
     "exportHtml": "导出为 HTML",
     "exportMarkdown": "导出为 Markdown",
     "exportPdf": "导出为 PDF",
@@ -173,6 +176,7 @@
     "title": "设置"
   },
   "export": {
+    "docx": "Word 文档",
     "html": "HTML 网页",
     "markdown": "Markdown 压缩包",
     "pdf": "PDF 文档"
