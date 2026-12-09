@@ -1011,12 +1011,13 @@ pnpm tauri build                            # NSIS + MSI（首次 bundle 会从 
 
 ### 7.1 Git（public 仓库；新会话先看这一段）
 
-- 分支 `main` 跟踪 `origin/main`（GitHub 上的 public 仓库）。交接时**工作区干净**、本地与远端同步；
-  远端地址用 `git remote -v` 看 —— **别把账号名或 token 抄进任何被提交的文件**。
+- 分支 `main` 跟踪 `origin/main`（GitHub 上的 public 仓库）。交接时**工作区干净**；本地可能领先
+  `origin/main`（这份交接的文档提交还没推送），以 `git status -sb` 为准。远端地址用 `git remote -v`
+  看 —— **别把账号名或 token 抄进任何被提交的文件**。
 - 起手三连：
 
 ```bash
-git status -sb          # 应当只有 ## main...origin/main
+git status -sb          # 应当没有未提交文件；[ahead N] 表示本地提交还没推送
 git log --oneline -5    # 最上面是本文档的提交；代码基线仍是 d8d9aa3
 git remote -v           # 远端地址（只看，不写进仓库）
 ```
