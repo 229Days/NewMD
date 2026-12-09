@@ -1,12 +1,13 @@
 # NewMD 交接文档（HANDOFF）
 
 > 给下一个 Claude Code 会话用：读完本文件即可接着干，不必重读整个仓库。
-> 更新时间：2026-12-09 ｜ HEAD：`d8d9aa3`
+> 更新时间：2026-12-09（打包环境续跑）｜ 代码基线：`d8d9aa3`
 > ⚠️ 仓库是 **public** 的 —— 任何文档、注释、提交信息里都不要写本机绝对路径、
 > token、密钥、账号。（上一版交接文档里的本机路径已在首次 push 前抹掉，别写回去。）
 >
 > 📦 「距离能发给别人还差什么」看 [RELEASE.md](RELEASE.md)（勾选表）；本文件回答「现在在哪、
 > 下一片做什么」。
+> 🧭 Git：`main` @ `origin/main`，public 仓库；交接时工作区干净。起手命令与提交约定见 §7.1。
 
 ---
 
@@ -25,33 +26,34 @@
 
 **进度**（ADR §4 里程碑）：
 
-| 里程碑                                  | 状态                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M1 壳与文件 IO                          | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| M2 WYSIWYG 核心                         | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| M3 源码模式与多标签                     | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| M4 工作区与外观                         | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| M5 扩展渲染                             | ✅ 七片全部合入（见 §3.1）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **v1.0 功能缺口**（用户本轮圈定的范围） | ✅ **7 项全部收口**：拖拽 `d1c1a1d`、本地路径插入 `146452b`、front matter 编辑 `a370e1a`、Shiki 高亮 `8d7d81c`、`[TOC]` 目录 `190d1cc` + `5e35a48`、重命名引用重写 `bb51e9b` `52198e5` `4ff3af9` `12738ae` `b7d3bbe` `ed5f6b9`（ADR-0003）、**多光标** `3694e03`（ADR-0004 —— 源码模式做，WYSIWYG **明确不做**）。见 §4                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| M6 导出与体验                           | 🟡 **设计已定案，①–⑧ 已合入** —— 设计全在 [ADR-0005](docs/adr/0005-export-and-experience.md)（七条决策 + 九片切分，见 §6）。① 号切片（正文样式表）`475c42f`（§3.11），② 号切片（`packages/export` + `@newmd/core/document` + MD→HTML 序列化器）`08cbcb4` `240fd92` `cfbd7f6`（§3.12），③ 号切片（HTML 导出的通路：导出下拉 + 保存对话框 + 写盘）`b3b3c7f`（§3.13），④ 号切片（PDF：隐藏 iframe + 系统打印）`30dab97`（§3.14），⑤ 号切片（Markdown + zip）`3ffac01`（§3.15），⑥ 号切片（DOCX）`8a3a9d2`（§3.16），⑦ 号切片（专注 / 打字机模式）`c216a03`（§3.17），⑧ 号切片（拼写检查开关）`d8d9aa3`（§3.18）。⑨ 号切片（打包）已**试跑一次并卡在环境上**：本机没有 MSVC C++ 生成工具，`link.exe` 解析到了 Git 自带的那个 —— 不是代码问题，见 §3.19。用户明确要求**排在功能缺口之后**，现在排到了 |
+| 里程碑                                  | 状态                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1 壳与文件 IO                          | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| M2 WYSIWYG 核心                         | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| M3 源码模式与多标签                     | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| M4 工作区与外观                         | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| M5 扩展渲染                             | ✅ 七片全部合入（见 §3.1）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **v1.0 功能缺口**（用户本轮圈定的范围） | ✅ **7 项全部收口**：拖拽 `d1c1a1d`、本地路径插入 `146452b`、front matter 编辑 `a370e1a`、Shiki 高亮 `8d7d81c`、`[TOC]` 目录 `190d1cc` + `5e35a48`、重命名引用重写 `bb51e9b` `52198e5` `4ff3af9` `12738ae` `b7d3bbe` `ed5f6b9`（ADR-0003）、**多光标** `3694e03`（ADR-0004 —— 源码模式做，WYSIWYG **明确不做**）。见 §4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| M6 导出与体验                           | 🟡 **设计已定案，①–⑧ 已合入** —— 设计全在 [ADR-0005](docs/adr/0005-export-and-experience.md)（七条决策 + 九片切分，见 §6）。① 号切片（正文样式表）`475c42f`（§3.11），② 号切片（`packages/export` + `@newmd/core/document` + MD→HTML 序列化器）`08cbcb4` `240fd92` `cfbd7f6`（§3.12），③ 号切片（HTML 导出的通路：导出下拉 + 保存对话框 + 写盘）`b3b3c7f`（§3.13），④ 号切片（PDF：隐藏 iframe + 系统打印）`30dab97`（§3.14），⑤ 号切片（Markdown + zip）`3ffac01`（§3.15），⑥ 号切片（DOCX）`8a3a9d2`（§3.16），⑦ 号切片（专注 / 打字机模式）`c216a03`（§3.17），⑧ 号切片（拼写检查开关）`d8d9aa3`（§3.18）。⑨ 号切片（打包）**环境已修、编译链接已通，卡在打包工具下载**：VS Build Tools 的 C++ 工作负载已装好，`cargo build --release` 与 `pnpm tauri build` 的 Rust 阶段都过了；bundle 阶段下载 NSIS 3.11 时 `timeout: global`，尚未产出安装包（§3.20） |
 
 **验证基线（HEAD = `d8d9aa3` —— 最后一次改代码的提交）**：
 
-| 检查                       | 结果                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `pnpm test`                | core **473** / 41 文件，ui **75** / 12 文件，export **54** / 4 文件（新包） 全绿            |
-| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                       |
-| prettier `--check`         | 全绿                                                                                        |
-| `cargo check`（src-tauri） | 0                                                                                           |
-| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                |
-| `pnpm tauri build`         | ❌ **环境阻塞**：缺 MSVC C++ 生成工具，`link.exe` 解析到 Git 的 GNU link（§3.19、§8）       |
-| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增） |
+| 检查                       | 结果                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm test`                | core **473** / 41 文件，ui **75** / 12 文件，export **54** / 4 文件（新包） 全绿                         |
+| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                                    |
+| prettier `--check`         | 全绿                                                                                                     |
+| `cargo check`（src-tauri） | 0                                                                                                        |
+| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                             |
+| `pnpm tauri build`         | ⚠️ **编译 + 链接已通过**；bundle 阶段下载 NSIS 3.11 超时（`timeout: global`），未产出安装包（§3.20、§8） |
+| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增）              |
 
 **每改一行都应复现这一基线**，命令见 §7。
 
-**最近提交**（新到旧）：
+**最近提交**（新到旧；列表截至本文档写作时，最新一条用 `git log -1` 看）：
 
 ```
+0a88285 Write down what the first packaging run found (M6 slice ⑨ docs)
 675ecdc Write down what the eighth slice settled (M6 slice ⑧ docs)
 d8d9aa3 Give spellcheck a switch, and say what it cannot do (M6 slice ⑧)
 c216a03 Dim the page around the caret, and keep it in the middle (M6 slice ⑦)
@@ -802,8 +804,54 @@ Studio\2022` 目录存在但是**空的**（C++ 工作负载没装）。
 3. 先在 `apps/desktop/src-tauri` 跑 `cargo build --release`，把依赖链走通，再 `pnpm tauri build`。
 4. 产出在 `apps/desktop/src-tauri/target/release/bundle/{nsis,msi}/`。
 
+> **2026-12-09 续**：上面四条已执行（`cargo build --release` 与 `pnpm tauri build` 的链接都通过）。
+> 环境不再是阻塞，新的卡点见 §3.20。
+
 **不是代码缺陷**：这一片没有改动任何源码，也没有产生提交。⑨ 的验收（干净机器上装、启动、打开文件、
 四种导出各走一遍、卸载干净）仍未开始 —— 见 `RELEASE.md` §2 最后一条与 §4。
+
+### 3.20 M6 第 ⑨ 片（续）：环境已修，卡在打包工具下载（**仍未产出安装包**）
+
+**做了什么**（2026-12-09 续跑）：
+
+1. 装了 **Visual Studio Build Tools 2022** 的「使用 C++ 的桌面开发」工作负载（MSVC v143 14.36 +
+   Windows SDK）。
+2. 在 `vcvars64.bat` 环境里冒烟：`where cl.exe` / `where link.exe` / `where rc.exe` 全部指向 MSVC，
+   Git 自带的 GNU `link` 不再抢先。
+3. `cargo build --release`（`apps/desktop/src-tauri`）**通过**（3m34s），产出 `newmd.exe`。
+4. `pnpm tauri build` 的前端构建（23.68s）、Rust release 编译与链接（2m40s）**全部通过**，
+   Tauri 已经走到 bundle 阶段。
+
+**在哪停下的**：bundle 阶段要下载 NSIS 3.11，报了 `failed to bundle project: timeout: global`：
+
+```
+Info Verifying NSIS package
+ Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip
+failed to bundle project: `timeout: global`
+```
+
+- MSI 目标还需要 WiX：
+  `https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip`。
+  两个 URL、校验值与缓存目录是从 Tauri CLI **2.12.0** 的二进制和 `tauri-cli-v2.12.0` 源码里核出来的。
+- 事后用 `curl` 测两个 URL，NSIS 是 200、WiX 也是 200 —— **GitHub 现在是通的**。那次失败更像
+  CLI 下载器的全局超时或瞬时网络问题，不是「网络完全不可用」。
+- **不是代码缺陷**：没有改源码，exit 1 来自 bundle 的下载步骤；⑨ 的验收（干净机器安装、启动、
+  打开文件、四种导出、卸载）仍未开始。
+
+**下一会话第一步**：在 Native Tools 命令提示符或 `vcvars64.bat` 环境里重跑 `pnpm tauri build`。
+若仍超时，不要再和 CLI 的下载器较劲，**预置缓存**再跑：
+
+- 工具缓存根目录：Windows 上是 `%LOCALAPPDATA%\tauri`；若在 `tauri.conf.json` 的 `bundle` 里设
+  `useLocalToolsDir: true`，则改到 `target/.tauri`。
+- **NSIS**：下载 `nsis-3.11.zip`（SHA1 `EF7FF767E5CBD9EDD22ADD3A32C9B8F4500BB10D`），解压后把顶层
+  目录 `nsis-3.11` 重命名为 `%LOCALAPPDATA%\tauri\NSIS`。
+- **WiX**：下载 `wix314-binaries.zip`（SHA256
+  `6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31`），解压到
+  `%LOCALAPPDATA%\tauri\WixTools314`。
+- 只想先拿 exe：`pnpm tauri build --no-bundle`；只验一种安装包：`--bundles nsis` 或 `--bundles msi`。
+- 成功后的产物：`apps/desktop/src-tauri/target/release/bundle/{nsis,msi}/`。
+
+**仍然不是代码**：这一轮同样没有改源码；文档更新之外没有产生提交。
 
 ---
 
@@ -883,7 +931,7 @@ Studio\2022` 目录存在但是**空的**（C++ 工作负载没装）。
 
 ---
 
-## 6. M6「导出与体验」（**ADR-0005 已定案；①–⑧ 已合入，⑨ 一件没做**）
+## 6. M6「导出与体验」（**ADR-0005 已定案；①–⑧ 已合入，⑨ 试跑两次仍未出安装包**）
 
 > 设计全文：`docs/adr/0005-export-and-experience.md`。**动手前读它，别读这一节。**
 > 交付物 = HTML / PDF / DOCX / Markdown 四种导出、专注模式、打字机模式、拼写检查**开关**、打包安装
@@ -902,7 +950,7 @@ Studio\2022` 目录存在但是**空的**（C++ 工作负载没装）。
 | ⑥   | ✅ DOCX                                                                     | 最大的一块，已知取舍（§3.16）                                |
 | ⑦   | ✅ 专注模式 / 打字机模式                                                    | 与导出无关，唯一可以自由挪的两片（§3.17）                    |
 | ⑧   | 拼写检查开关                                                                | 一片，接上现成的通路（`setSpellcheck` 今天零调用方）         |
-| ⑨   | 打包安装 —— **试跑一次，环境阻塞**                                          | 收口；本机缺 MSVC C++ 生成工具（§3.19）                      |
+| ⑨   | 打包安装 —— **编译链接已通，卡在工具下载**                                  | 收口；NSIS 3.11 首次下载超时（§3.20）                        |
 
 **形状一句话**：四条后端**共用一棵 mdast** —— 输入统一是 `getContent()` 那串 Markdown，导出侧自己
 parse（复用 core 已定的 remark 链）。HTML 是自包含单文件（CSS 内联、图片 base64、公式按需带 KaTeX
@@ -949,8 +997,9 @@ cd packages/export && node node_modules/vitest/vitest.mjs run tests/html.test.ts
 
 cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 pnpm build                                  # vite 产物体检
-# ⚠️ 打包要链接，需要 MSVC C++ 生成工具；本机目前没有（§3.19）
-pnpm tauri build                            # NSIS + MSI
+# ⚠️ 打包要链接：先 call "<VS Build Tools>\VC\Auxiliary\Build\vcvars64.bat"，或从 x64 Native
+#    Tools 命令行跑；否则 link.exe 可能解析到 Git 的 GNU link（§3.19、§3.20）。本机已装。
+pnpm tauri build                            # NSIS + MSI（首次 bundle 会从 GitHub 下 NSIS/WiX）
 ```
 
 - ⚠️ **`npx` / `npm` 的 shim 在这台机器上是坏的** —— 所有工具都用上面这种绝对路径调用。
@@ -959,6 +1008,27 @@ pnpm tauri build                            # NSIS + MSI
 - 文件写入工具会把内容里的反斜杠转义序列写成真实控制字符 → **内容里别放这种序列**，
   写完确认一下文件没混进 NUL。
 - `git commit` 传多行信息用 `-F 文件`（PowerShell 的 here-string 语法在 Bash 里会炸）。
+
+### 7.1 Git（public 仓库；新会话先看这一段）
+
+- 分支 `main` 跟踪 `origin/main`（GitHub 上的 public 仓库）。交接时**工作区干净**、本地与远端同步；
+  远端地址用 `git remote -v` 看 —— **别把账号名或 token 抄进任何被提交的文件**。
+- 起手三连：
+
+```bash
+git status -sb          # 应当只有 ## main...origin/main
+git log --oneline -5    # 最上面是本文档的提交；代码基线仍是 d8d9aa3
+git remote -v           # 远端地址（只看，不写进仓库）
+```
+
+- **代码基线**：`d8d9aa3`（最后一次改代码，M6 切片 ⑧）。之后只有文档提交：`0a88285`（第一次打包
+  诊断），以及本文件对应的那条（`git log -1`）。下一片仍然从 §3.20 的「下一会话第一步」起手。
+- **提交风格**：英文祈使句标题 + 空行 + 正文解释「做了什么 / 为什么 / 验收在哪」，与历史一致；
+  末尾保留 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
+- **提交前**：`git status --short` 只应包含预期文件；`git diff --check`；prettier 检查见上方。
+  这个仓库按「一片一提交」走，不要把两片无关改动混进一个提交。
+- **推送**不是提交的一部分 —— 本地提交完成后，先看用户是否要 push。
+- **public 仓库**：提交信息、文档、注释、测试夹具里都不写本机绝对路径、token、密钥、账号。
 
 ---
 
@@ -1008,6 +1078,11 @@ the fence` 报 `expected 0 to be greater than 0`，而单跑这个文件 386ms �
   `link: extra operand … Try 'link --help'` —— 看起来像参数错误，其实是**找错了程序**。
   `cargo check` 不链接，所以一直绿；第一次 `pnpm tauri build` 才暴露。诊断用 `where.exe link.exe`
   与 `where.exe cl.exe`；修法是装 VS Build Tools 的 C++ 工作负载并从 Native Tools 命令行跑（§3.19）。
+  本机已于 2026-12-09 装好，`cargo build --release` 与 `pnpm tauri build` 的链接阶段都已通过（§3.20）。
+- **打包工具下载是环境缺口的第二层**：`pnpm tauri build` 的编译与链接通过后，第一次 bundle 会从 GitHub
+  下载 NSIS 3.11（MSI 目标还要 WiX 3.14）到 `%LOCALAPPDATA%\tauri`。CLI 的下载器有全局超时，实测停在
+  `Verifying NSIS package` 后报 `timeout: global` —— 前端与 Rust 侧全绿，只是安装包没生成。先重试；
+  仍失败就按 §3.20 预置 `NSIS` / `WixTools314` 两个目录。**别把这类失败当成打包配置写错了。**
 - **jsdom 的 iframe 对 `srcdoc` 是聋的**：给它设 `srcdoc`，`load` 会照常触发，但帧里**永远是空文档**
   （实测：`contentDocument.body.innerHTML === ""`）。所以「页面真的进了帧」只能断言 `srcdoc` 属性，
   不能断言解析后的内容；而 `print` 是可赋值的（`typeof` 是 function，调用会报 not implemented）——
@@ -1031,7 +1106,7 @@ the fence` 报 `expected 0 to be greater than 0`，而单跑这个文件 386ms �
 4. **不要动 locale JSON 的结构**（两套 key 必须同构、按字母序），也不要在源码里塞裸文案。
 5. **不要在这三类未选工作里顺手推进**：E2E/Playwright、§5.2 小修、§5.3 文档合规 ——
    除非用户明确改主意。**§4 的 7 项功能缺口已经全部收口，M6 的 ①–⑧ 号切片也已合入
-   （§3.11–§3.18）**，只剩 **⑨ 打包安装**。它已经试跑过，卡在**环境**而不是代码：本机没有
-   MSVC C++ 生成工具，`link.exe` 解析到了 Git 自带的 GNU link（§3.19 有完整诊断与修法）。
-   装好 VS Build Tools 的 C++ 工作负载后再跑 `pnpm tauri build`；`RELEASE.md` 的 §4 是验收表。
+   （§3.11–§3.18）**，只剩 **⑨ 打包安装**。MSVC 环境已修好（§3.20），编译与链接都通过；现在
+   卡在**打包工具下载**（NSIS 3.11 从 GitHub 超时），不是代码。按 §3.20 重试或预置缓存后再跑
+   `pnpm tauri build`；`RELEASE.md` 的 §4 是验收表。
 6. **不要把本机绝对路径写进任何仓库文件**（public 仓库）。
