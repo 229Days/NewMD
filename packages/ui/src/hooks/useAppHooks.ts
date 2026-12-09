@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import {
   handleCloseDocument,
   handleExportHtml,
+  handleExportMarkdown,
   handleExportPdf,
   handleNewDocument,
   handleOpenFile,
@@ -48,6 +49,7 @@ const HOTKEY_COMMANDS: Record<HotkeyActionId, () => void> = {
   reload: () => void handleReloadFromDisk(),
   exportHtml: () => void handleExportHtml(),
   exportPdf: () => void handleExportPdf(),
+  exportMarkdown: () => void handleExportMarkdown(),
   insertImage: () => void handleInsertLocalImage(),
   find: () => useUi.getState().setFindOpen(true),
   // Find and replace share one bar, so the second key opens the same thing the

@@ -12,7 +12,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@newmd/core": "workspace:*"
+    "@newmd/core": "workspace:*",
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.3",

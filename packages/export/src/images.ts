@@ -85,6 +85,22 @@ const ALREADY_INLINE = /^data:/i;
 const ELSEWHERE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
 /**
+ * Whether `url` is already the picture rather than a path to one.
+ *
+ * The Markdown backend shares this answer with the HTML one: an image written
+ * as a data URI is inside the document already, so neither backend has
+ * anything to carry or to report.
+ */
+export function isInlineSource(url: string): boolean {
+  return ALREADY_INLINE.test(url);
+}
+
+/** Whether `url` points somewhere other than the document's own folder. */
+export function isElsewhereSource(url: string): boolean {
+  return ELSEWHERE.test(url);
+}
+
+/**
  * The page's version of `url`, given the directory the document lives in.
  *
  * `docDir` is `null` for a document that has never been saved, which is the one

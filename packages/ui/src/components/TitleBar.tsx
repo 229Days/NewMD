@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   handleCloseDocument,
   handleExportHtml,
+  handleExportMarkdown,
   handleExportPdf,
   handleNewDocument,
   handleOpenFile,
@@ -92,6 +93,10 @@ function ExportMenu() {
     // why it sits beside HTML rather than after the other two: it is the same
     // output, reached through the printer (ADR-0005 §2.9).
     { id: "pdf", label: t("export.pdf"), run: handleExportPdf },
+    // The archive is the only one that carries the file itself rather than a
+    // rendering of it, which is why it is last: it is the "take my document
+    // with me" option, not a format (ADR-0005 §2.11).
+    { id: "markdown", label: t("export.markdown"), run: handleExportMarkdown },
   ];
 
   return (

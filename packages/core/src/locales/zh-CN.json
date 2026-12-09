@@ -9,7 +9,8 @@
     "loading": "加载中…",
     "markdown": "Markdown",
     "ok": "确定",
-    "untitled": "未命名"
+    "untitled": "未命名",
+    "zip": "ZIP 压缩包"
   },
   "titleBar": {
     "close": "关闭",
@@ -106,6 +107,7 @@
   "actions": {
     "expandFolder": "展开文件夹",
     "exportHtml": "导出为 HTML",
+    "exportMarkdown": "导出为 Markdown",
     "exportPdf": "导出为 PDF",
     "exported": "已导出 {{name}}",
     "exportedWithImages": "已导出 {{name}}，但 {{count}} 张图片没能带进文件",
@@ -132,6 +134,7 @@
     "capturing": "请按下新的快捷键",
     "closeDocument": "关闭文档",
     "exportHtml": "导出为 HTML",
+    "exportMarkdown": "导出为 Markdown",
     "exportPdf": "导出为 PDF",
     "find": "查找",
     "insertImage": "插入图片",
@@ -171,6 +174,7 @@
   },
   "export": {
     "html": "HTML 网页",
+    "markdown": "Markdown 压缩包",
     "pdf": "PDF 文档"
   }
 }

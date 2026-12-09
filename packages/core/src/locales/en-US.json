@@ -9,7 +9,8 @@
     "loading": "Loading…",
     "markdown": "Markdown",
     "ok": "OK",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "zip": "ZIP archive"
   },
   "titleBar": {
     "close": "Close",
@@ -106,6 +107,7 @@
   "actions": {
     "expandFolder": "Expand folder",
     "exportHtml": "Export as HTML",
+    "exportMarkdown": "Export as Markdown",
     "exportPdf": "Export as PDF",
     "exported": "Exported {{name}}",
     "exportedWithImages": "Exported {{name}}, but {{count}} image(s) stayed behind",
@@ -132,6 +134,7 @@
     "capturing": "Press a new shortcut",
     "closeDocument": "Close document",
     "exportHtml": "Export as HTML",
+    "exportMarkdown": "Export as Markdown",
     "exportPdf": "Export as PDF",
     "find": "Find",
     "insertImage": "Insert image",
@@ -171,6 +174,7 @@
   },
   "export": {
     "html": "HTML page",
+    "markdown": "Markdown archive",
     "pdf": "PDF document"
   }
 }

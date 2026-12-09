@@ -26,6 +26,7 @@ export type HotkeyActionId =
   | "reload"
   | "exportHtml"
   | "exportPdf"
+  | "exportMarkdown"
   | "find"
   | "replace"
   | "insertImage"
@@ -98,6 +99,15 @@ export const HOTKEY_ACTIONS: readonly HotkeyAction[] = [
     // PDF — the dialog this opens is the platform's print dialog.
     defaultBinding: "Mod+Shift+P",
     labelKey: "hotkeys.exportPdf",
+    firesInEditable: true,
+  },
+  {
+    id: "exportMarkdown",
+    // Third of the `Mod+Shift` export family, and the one whose letter is the
+    // format: M for Markdown. The archive is the document itself, so there is
+    // no dialog between the reader and the file beyond where to put it.
+    defaultBinding: "Mod+Shift+M",
+    labelKey: "hotkeys.exportMarkdown",
     firesInEditable: true,
   },
   { id: "find", defaultBinding: "Mod+F", labelKey: "hotkeys.find", firesInEditable: true },

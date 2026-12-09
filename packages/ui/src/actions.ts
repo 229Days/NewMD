@@ -19,7 +19,7 @@ import {
   useWorkspace,
 } from "@newmd/core";
 import { saveLocalImage } from "@newmd/core/editor";
-import { printHtml, renderDocumentHtml } from "@newmd/export";
+import { printHtml, renderDocumentHtml, renderDocumentMarkdown } from "@newmd/export";
 import { confirmAction } from "./dialog";
 
 /** The part of an error worth showing: what went wrong, not its stack. */
@@ -311,6 +311,55 @@ export async function handleExportPdf(): Promise<void> {
     // The frame, the wait for it, and the dialog are `packages/export`'s; this
     // side only decides what page is printed.
     await printHtml(html);
+  });
+}
+
+/**
+ * Write the document and its pictures out as one archive (ADR-0005 §2.11).
+ *
+ * The only export that writes bytes rather than text, and the only one whose
+ * payload is the document itself rather than a rendering of it: what lands in
+ * the archive is the file the reader is editing, byte for byte, so the copy
+ * they hand over is the one they have been looking at.
+ *
+ * The pictures are the same ones the HTML export carries, reported in the same
+ * terms — a reader told "exported" has no way to learn that the archive is not
+ * the whole document (ADR-0005 §2.6).
+ */
+export async function handleExportMarkdown(): Promise<void> {
+  const doc = useEditor.getState().doc;
+  if (doc === null) return;
+
+  // Read before the dialog, for the same reason as the other exports.
+  const { content, path: docPath, fileName } = doc;
+
+  await report("actions.exportMarkdown", async () => {
+    const platform = getPlatform();
+    const base = exportBaseName(fileName);
+
+    const chosen = await platform.pickSavePath(`${base}.zip`, [
+      { name: t("common.zip"), extensions: ["zip"] },
+    ]);
+    if (chosen === null) return;
+
+    const { bytes, report: exported } = await renderDocumentMarkdown(content, {
+      // The document keeps its own name inside the archive: it is the same
+      // file, and a reader who extracts it should find what the author had.
+      fileName,
+      docPath: docPath ?? undefined,
+    });
+    await platform.writeBinaryFile(chosen, bytes);
+
+    const name = platform.pathFileName(chosen) ?? chosen;
+    const leftBehind = exported.images.length;
+    useUi
+      .getState()
+      .notify(
+        leftBehind === 0 ? "success" : "info",
+        leftBehind === 0
+          ? t("actions.exported", { name })
+          : t("actions.exportedWithImages", { name, count: leftBehind }),
+      );
   });
 }
 
