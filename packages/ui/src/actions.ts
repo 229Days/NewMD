@@ -465,6 +465,27 @@ export function toggleSidebar(): void {
   useUi.getState().toggleSidebar();
 }
 
+/**
+ * Flip a boolean setting the reader drives from a shortcut (ADR-0005 §2.12).
+ *
+ * Read from the store rather than captured, so a shortcut pressed twice in a
+ * row toggles twice and a change made in the panel is what the next press
+ * flips.
+ */
+type ToggleSetting = "focusMode" | "typewriterMode";
+
+async function toggleSetting(key: ToggleSetting): Promise<void> {
+  await useSettings.getState().set(key, !useSettings.getState().settings[key]);
+}
+
+export async function toggleFocusMode(): Promise<void> {
+  await toggleSetting("focusMode");
+}
+
+export async function toggleTypewriterMode(): Promise<void> {
+  await toggleSetting("typewriterMode");
+}
+
 export async function updateContent(content: string): Promise<void> {
   useEditor.getState().updateContent(content);
 }

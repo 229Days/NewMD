@@ -26,7 +26,9 @@ export {
   handleReloadFromDisk,
   handleSave,
   handleSaveAs,
+  toggleFocusMode,
   toggleSidebar,
   toggleTheme,
+  toggleTypewriterMode,
   updateContent,
 } from "./actions";

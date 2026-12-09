@@ -21,6 +21,10 @@ export interface MarkdownEditorOptions {
   onChange: (text: string) => void;
   onCursorChange?: (line: number, column: number) => void;
   spellcheck?: boolean;
+  /** Dim everything but the block the caret is in (ADR-0005 §2.12). */
+  focusMode?: boolean;
+  /** Keep the caret's block in the middle of the view as it moves. */
+  typewriterMode?: boolean;
   /** Surface to start in. WYSIWYG is the default (ADR-0001 §2.2). */
   mode?: MarkdownEditorMode;
   /**
@@ -147,6 +151,22 @@ export interface MarkdownEditorHandle {
    */
   revealHeading(target: HeadingTarget): boolean;
   setSpellcheck(enabled: boolean): void;
+  /**
+   * Dim everything but the block (WYSIWYG) or line (source) the caret is in.
+   *
+   * A way of looking, never an edit: the document is untouched, nothing is
+   * reported through `onChange`, and the undo history does not move.
+   */
+  setFocusMode(enabled: boolean): void;
+  /**
+   * Keep the caret's block in the middle of the viewport as it moves.
+   *
+   * Scroll position is not content either, so this cannot change the document.
+   * What it does is invisible to a layout-less environment: the engines read
+   * the caret's coordinates and move the nearest scroller, and jsdom has
+   * neither — which is why the scroll itself is on the manual checklist.
+   */
+  setTypewriterMode(enabled: boolean): void;
 
   /**
    * Select the next match after the selection and return it, wrapping at the

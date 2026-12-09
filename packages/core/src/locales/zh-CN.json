@@ -140,6 +140,7 @@
     "exportMarkdown": "导出为 Markdown",
     "exportPdf": "导出为 PDF",
     "find": "查找",
+    "focusMode": "专注模式",
     "insertImage": "插入图片",
     "newDocument": "新建文档",
     "openFile": "打开文件",
@@ -153,12 +154,14 @@
     "title": "快捷键",
     "toggleMode": "切换编辑模式",
     "toggleSidebar": "显示/隐藏侧栏",
+    "typewriterMode": "打字机模式",
     "unbound": "未绑定"
   },
   "settings": {
     "appearance": "外观",
     "customCss": "自定义 CSS",
     "editorMaxWidth": "编辑器宽度",
+    "focusMode": "专注模式",
     "fontFamily": "字体",
     "fontSize": "字号",
     "language": "语言",
@@ -173,7 +176,8 @@
       "light": "浅色",
       "system": "跟随系统"
     },
-    "title": "设置"
+    "title": "设置",
+    "typewriterMode": "打字机模式"
   },
   "export": {
     "docx": "Word 文档",

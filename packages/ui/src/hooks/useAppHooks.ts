@@ -2,6 +2,7 @@ import {
   HOTKEY_ACTIONS,
   chordOfEvent,
   hotkeyIndex,
+  isFunctionKey,
   useEditor,
   useSettings,
   useUi,
@@ -21,7 +22,9 @@ import {
   handleReloadFromDisk,
   handleSave,
   handleSaveAs,
+  toggleFocusMode,
   toggleSidebar,
+  toggleTypewriterMode,
 } from "../actions";
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -58,6 +61,8 @@ const HOTKEY_COMMANDS: Record<HotkeyActionId, () => void> = {
   // first does — the fields are both on screen already.
   replace: () => useUi.getState().setFindOpen(true),
   toggleMode: () => useUi.getState().toggleMode(),
+  focusMode: () => void toggleFocusMode(),
+  typewriterMode: () => void toggleTypewriterMode(),
   toggleSidebar: () => toggleSidebar(),
   settings: () => useUi.getState().setSettingsOpen(true),
 };
@@ -79,7 +84,10 @@ export function useHotkeys(): void {
     const index = hotkeyIndex(hotkeys);
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return;
+      // A function key is a chord by itself (F8, F9 — ADR-0005 §2.12); every
+      // other bare key would turn typing into a shortcut, so Mod stays
+      // required for those.
+      if (!event.ctrlKey && !event.metaKey && !isFunctionKey(event.key)) return;
 
       const id = index.get(chordOfEvent(event));
       if (id === undefined) return;

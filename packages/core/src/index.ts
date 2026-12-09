@@ -62,6 +62,7 @@ export {
   chordOfEvent,
   formatChord,
   hotkeyIndex,
+  isFunctionKey,
   mergeHotkeys,
   normalizeChord,
   type HotkeyAction,

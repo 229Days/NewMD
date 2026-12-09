@@ -29,7 +29,9 @@ import {
 import { highlightSelectionMatches, SearchQuery, selectNextOccurrence } from "@codemirror/search";
 import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import {
+  Decoration,
   EditorView,
+  ViewPlugin,
   crosshairCursor,
   drawSelection,
   highlightActiveLine,
@@ -38,6 +40,8 @@ import {
   keymap,
   lineNumbers,
   rectangularSelection,
+  type DecorationSet,
+  type ViewUpdate,
 } from "@codemirror/view";
 import type {
   FindMatch,
@@ -55,6 +59,11 @@ import {
   type FindGlue,
 } from "./find";
 import { headingsOf } from "../outline";
+import { centerOnCaret } from "./typewriter";
+// The rules that read `data-focus-mode` (ADR-0005 §2.12). Imported beside the
+// engine that sets the attribute rather than from `document.css`: focus is a
+// way of looking at an editor, not a property of the document.
+import "./focus.css";
 
 export type { MarkdownEditorHandle, MarkdownEditorOptions };
 
@@ -116,10 +125,63 @@ const baseTheme = EditorView.theme({
   ".cm-panels button:hover": { backgroundColor: "var(--bg-hover)" },
 });
 
+/**
+ * The line the caret is on, marked for the focus-mode CSS (ADR-0005 §2.12).
+ *
+ * Always computed, even with the mode off: one line decoration costs nothing,
+ * and having it already there is what makes turning the mode on a simple
+ * attribute on the editor rather than a rebuild of the extensions. The dimming
+ * itself is `focus.css`, keyed on `[data-focus-mode]`.
+ */
+function focusLineOf(view: EditorView): DecorationSet {
+  const head = view.state.selection.main.head;
+  const line = view.state.doc.lineAt(head);
+  return Decoration.set([Decoration.line({ class: "cm-focus-line" }).range(line.from)]);
+}
+
+const focusLine = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+
+    constructor(view: EditorView) {
+      this.decorations = focusLineOf(view);
+    }
+
+    update(update: ViewUpdate) {
+      if (update.selectionSet || update.docChanged) {
+        this.decorations = focusLineOf(update.view);
+      }
+    }
+  },
+  { decorations: (plugin) => plugin.decorations },
+);
+
+/**
+ * Put the caret back in the middle after it moves, when typewriter mode is on.
+ *
+ * Deferred by a frame: a caret that just moved because of a keystroke has not
+ * been laid out at the moment this runs, so measuring now would centre the
+ * line as it was before the edit.
+ */
+function keepCaretCentered(view: EditorView): void {
+  const head = view.state.selection.main.head;
+  requestAnimationFrame(() => {
+    try {
+      const coords = view.coordsAtPos(head);
+      if (coords !== null) centerOnCaret(view.scrollDOM, coords);
+    } catch {
+      // A document that moved on under the caret has nowhere to be centred.
+      // The next move will ask again.
+    }
+  });
+}
+
 /** Shared editor configuration — cheap to build, safe to rebuild on option change. */
 export function createMarkdownExtensions(options: {
   onChange: (text: string) => void;
   onCursorChange?: (line: number, column: number) => void;
+  /** Read at scroll time rather than captured, so the mode can flip live. */
+  isTypewriter?: () => boolean;
 }): Extension[] {
   return [
     lineNumbers(),
@@ -150,6 +212,7 @@ export function createMarkdownExtensions(options: {
     syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
     baseTheme,
     EditorView.lineWrapping,
+    focusLine,
     keymap.of([
       indentWithTab,
       ...defaultKeymap,
@@ -173,6 +236,9 @@ export function createMarkdownExtensions(options: {
         const head = update.state.selection.main.head;
         const line = update.state.doc.lineAt(head);
         options.onCursorChange?.(line.number, head - line.from + 1);
+      }
+      if (update.selectionSet && options.isTypewriter?.() === true) {
+        keepCaretCentered(update.view);
       }
     }),
   ];
@@ -256,6 +322,8 @@ function findGlue(
  */
 export function createSourceEditor(options: MarkdownEditorOptions): MarkdownEditorHandle {
   let spellcheck = options.spellcheck !== false;
+  let focusMode = options.focusMode === true;
+  let typewriterMode = options.typewriterMode === true;
 
   /**
    * True while a document is being swapped in rather than edited.
@@ -273,6 +341,7 @@ export function createSourceEditor(options: MarkdownEditorOptions): MarkdownEdit
       options.onChange(text);
     },
     onCursorChange: options.onCursorChange,
+    isTypewriter: () => typewriterMode,
   });
 
   const view = new EditorView({
@@ -284,6 +353,10 @@ export function createSourceEditor(options: MarkdownEditorOptions): MarkdownEdit
   // extension: it is the only per-engine detail of the setting, and
   // `setSpellcheck` has to reach the same place to change it later.
   view.contentDOM.spellcheck = spellcheck;
+
+  // What `focus.css` hangs off. On the editor's own root, so removing it is the
+  // whole of turning the mode off.
+  if (focusMode) view.dom.setAttribute("data-focus-mode", "");
 
   return {
     setContent(text) {
@@ -353,6 +426,14 @@ export function createSourceEditor(options: MarkdownEditorOptions): MarkdownEdit
     setSpellcheck(enabled) {
       spellcheck = enabled;
       view.contentDOM.spellcheck = enabled;
+    },
+    setFocusMode(enabled) {
+      focusMode = enabled;
+      if (enabled) view.dom.setAttribute("data-focus-mode", "");
+      else view.dom.removeAttribute("data-focus-mode");
+    },
+    setTypewriterMode(enabled) {
+      typewriterMode = enabled;
     },
     undo() {
       undo(view);

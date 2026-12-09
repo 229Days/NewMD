@@ -63,6 +63,8 @@ export function EditorPane() {
 
   const doc = useEditor((s) => s.doc);
   const spellcheck = useSettings((s) => s.settings.spellcheck);
+  const focusMode = useSettings((s) => s.settings.focusMode);
+  const typewriterMode = useSettings((s) => s.settings.typewriterMode);
   const mode = useUi((s) => s.mode);
   const reveal = useUi((s) => s.reveal);
   const imageInsert = useUi((s) => s.imageInsert);
@@ -91,6 +93,8 @@ export function EditorPane() {
       parent: host,
       doc: initial,
       spellcheck: useSettings.getState().settings.spellcheck,
+      focusMode: useSettings.getState().settings.focusMode,
+      typewriterMode: useSettings.getState().settings.typewriterMode,
       mode: useUi.getState().mode,
       // Read per paste rather than captured here: this surface outlives tab
       // switches, and a screenshot must not land in the folder of whichever
@@ -132,6 +136,9 @@ export function EditorPane() {
         created.setContent(current);
       }
       created.setSpellcheck(useSettings.getState().settings.spellcheck);
+      const currentSettings = useSettings.getState().settings;
+      created.setFocusMode(currentSettings.focusMode);
+      created.setTypewriterMode(currentSettings.typewriterMode);
       // The mode can flip mid-boot too.
       void created.setMode(useUi.getState().mode);
     });
@@ -180,6 +187,17 @@ export function EditorPane() {
   useEffect(() => {
     handleRef.current?.setSpellcheck(spellcheck);
   }, [spellcheck]);
+
+  // Focus and typewriter are ways of looking, so they reach the surface the
+  // same way spellcheck does — a method on the handle, not a DOM lookup
+  // (ADR-0005 §2.12, ADR-0001 §2.3).
+  useEffect(() => {
+    handleRef.current?.setFocusMode(focusMode);
+  }, [focusMode]);
+
+  useEffect(() => {
+    handleRef.current?.setTypewriterMode(typewriterMode);
+  }, [typewriterMode]);
 
   // The mode is a surface swap rather than a style: the adapter owns the
   // exchange of engines (ADR-0001 §2.9) and this only names the one that should

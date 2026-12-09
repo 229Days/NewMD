@@ -86,6 +86,10 @@ import { inlineLinkReferences, stringifyOptions } from "./markdown";
 // in here rather than from `toc.ts` so that the merge gate, which imports that
 // module, stays free of a stylesheet: nothing about a round trip depends on one.
 import "./toc.css";
+// What `focus.css` hangs off (ADR-0005 §2.12): a way of looking at an editor,
+// not a property of the document, so it is not in `document.css`.
+import "./focus.css";
+import { centerOnCaret, scrollParentOf } from "./typewriter";
 import { fillTocList, remarkToc, tocEntryTarget, tocMarkerText, type TocEntry } from "./toc";
 
 /**
@@ -1179,9 +1183,29 @@ function findGlue(
  * synchronously on the transaction that changed the document — see the file
  * header for why `plugin-listener` cannot do this job.
  */
+/**
+ * Put the caret back in the middle after it moves, when typewriter mode is on.
+ *
+ * Deferred by a frame for the same reason as the source engine's: the caret
+ * has not been laid out yet at the moment the transaction is applied.
+ */
+function keepCaretCentered(view: EditorView): void {
+  const head = view.state.selection.head;
+  requestAnimationFrame(() => {
+    try {
+      const coords = view.coordsAtPos(head);
+      const scroller = scrollParentOf(view.dom);
+      if (coords !== null && scroller !== null) centerOnCaret(scroller, coords);
+    } catch {
+      // The document moved on under the caret; the next move asks again.
+    }
+  });
+}
+
 function changeWatcher(
   onChange: (text: string) => void,
   onCursorChange?: (line: number, column: number) => void,
+  isTypewriter?: () => boolean,
 ) {
   return $prose((ctx: Ctx) => {
     return new Plugin({
@@ -1202,8 +1226,46 @@ function changeWatcher(
             const [line, column] = lineColumn(text, Math.min(head, text.length));
             onCursorChange(line, column);
           }
+          if (isTypewriter?.() === true && !view.state.selection.eq(prevState.selection)) {
+            keepCaretCentered(view);
+          }
         },
       }),
+    });
+  });
+}
+
+const focusBlockKey = new PluginKey("newmd-focus-block");
+
+/**
+ * The block the caret is in, marked for the focus-mode CSS (ADR-0005 §2.12).
+ *
+ * A node decoration on the *top-level* block: that is the unit this engine can
+ * mark without walking the ancestors of the selection, and it is the unit the
+ * CSS can dim the siblings of (`> *`). A list therefore stays lit as a whole —
+ * a finer grain would mean decorating inside every ancestor on each keystroke.
+ *
+ * Always computed, as in source mode: the mode is the attribute `focus.css`
+ * hangs off, so turning it on does not reconfigure the editor.
+ */
+function focusBlock() {
+  return $prose(() => {
+    const decorationsOf = (state: EditorState): DecorationSet => {
+      const { $from } = state.selection;
+      if ($from.depth < 1) return DecorationSet.empty;
+      return DecorationSet.create(state.doc, [
+        Decoration.node($from.before(1), $from.after(1), { class: "newmd-focus-block" }),
+      ]);
+    };
+
+    return new Plugin({
+      key: focusBlockKey,
+      state: {
+        init: (_, state) => decorationsOf(state),
+        apply: (tr, value, _old, next) =>
+          tr.docChanged || tr.selectionSet ? decorationsOf(next) : value.map(tr.mapping, tr.doc),
+      },
+      props: { decorations: (state) => focusBlockKey.getState(state) ?? DecorationSet.empty },
     });
   });
 }
@@ -1351,6 +1413,8 @@ export async function createWysiwygEditor(
    * but that is an accident of its internals, not the contract.
    */
   let applying = false;
+  let focusMode = options.focusMode === true;
+  let typewriterMode = options.typewriterMode === true;
 
   const editor = await Editor.make()
     .config((ctx) => {
@@ -1415,12 +1479,18 @@ export async function createWysiwygEditor(
     .use(gfmWithoutSingleTildeStrikes)
     // Draws fences; changes nothing about them. See `codeHighlight` above.
     .use(codeHighlight())
+    // Marks the caret's block; `focus.css` decides whether that is visible.
+    .use(focusBlock())
     .use(history)
     .use(
-      changeWatcher((text) => {
-        if (applying) return;
-        options.onChange(text);
-      }, options.onCursorChange),
+      changeWatcher(
+        (text) => {
+          if (applying) return;
+          options.onChange(text);
+        },
+        options.onCursorChange,
+        () => typewriterMode,
+      ),
     )
     .create();
 
@@ -1434,6 +1504,8 @@ export async function createWysiwygEditor(
   // between: a namespace two levels above the document would be a namespace
   // that also covers whatever the app decides to render beside it.
   editor.ctx.get(editorViewCtx).dom.setAttribute("data-newmd-document", "");
+  // The attribute `focus.css` hangs off, on the same element.
+  if (focusMode) editor.ctx.get(editorViewCtx).dom.setAttribute("data-focus-mode", "");
 
   return {
     setContent(text) {
@@ -1499,6 +1571,15 @@ export async function createWysiwygEditor(
     setSpellcheck(enabled) {
       // `view.dom` is the contenteditable itself — no class name to guess at.
       editor.ctx.get(editorViewCtx).dom.spellcheck = enabled;
+    },
+    setFocusMode(enabled) {
+      focusMode = enabled;
+      const dom = editor.ctx.get(editorViewCtx).dom;
+      if (enabled) dom.setAttribute("data-focus-mode", "");
+      else dom.removeAttribute("data-focus-mode");
+    },
+    setTypewriterMode(enabled) {
+      typewriterMode = enabled;
     },
     async destroy() {
       await editor.destroy();

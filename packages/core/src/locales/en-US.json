@@ -140,6 +140,7 @@
     "exportMarkdown": "Export as Markdown",
     "exportPdf": "Export as PDF",
     "find": "Find",
+    "focusMode": "Focus mode",
     "insertImage": "Insert image",
     "newDocument": "New document",
     "openFile": "Open file",
@@ -153,12 +154,14 @@
     "title": "Shortcuts",
     "toggleMode": "Toggle editing mode",
     "toggleSidebar": "Toggle sidebar",
+    "typewriterMode": "Typewriter mode",
     "unbound": "Unbound"
   },
   "settings": {
     "appearance": "Appearance",
     "customCss": "Custom CSS",
     "editorMaxWidth": "Editor width",
+    "focusMode": "Focus mode",
     "fontFamily": "Font",
     "fontSize": "Font size",
     "language": "Language",
@@ -173,7 +176,8 @@
       "light": "Light",
       "system": "System"
     },
-    "title": "Settings"
+    "title": "Settings",
+    "typewriterMode": "Typewriter mode"
   },
   "export": {
     "docx": "Word document",

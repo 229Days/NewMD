@@ -37,6 +37,8 @@ export async function createMarkdownEditor(
 ): Promise<MarkdownSurface> {
   let mode: MarkdownEditorMode = options.mode ?? "wysiwyg";
   let spellcheck = options.spellcheck !== false;
+  let focusMode = options.focusMode === true;
+  let typewriterMode = options.typewriterMode === true;
   let handle: MarkdownEditorHandle = await mount(mode, options.doc);
 
   /**
@@ -153,6 +155,8 @@ export async function createMarkdownEditor(
       onChange: options.onChange,
       onCursorChange: options.onCursorChange,
       spellcheck,
+      focusMode,
+      typewriterMode,
       imageTarget: options.imageTarget,
       onImageError: options.onImageError,
     };
@@ -210,6 +214,17 @@ export async function createMarkdownEditor(
     setSpellcheck(enabled) {
       spellcheck = enabled;
       handle.setSpellcheck(enabled);
+    },
+    // Kept here as well as on the handle for the same reason as `spellcheck`:
+    // the reader can flip either while a surface is showing, and a mode swap
+    // must not reset the one that was on.
+    setFocusMode(enabled) {
+      focusMode = enabled;
+      handle.setFocusMode(enabled);
+    },
+    setTypewriterMode(enabled) {
+      typewriterMode = enabled;
+      handle.setTypewriterMode(enabled);
     },
     setMode(next) {
       const run = queued.then(async () => {

@@ -1,0 +1,35 @@
+/*
+ * Focus mode (ADR-0005 §2.12).
+ *
+ * Both engines mark the block the caret is in — a line in source mode, a
+ * ProseMirror block in WYSIWYG — and put `data-focus-mode` on their own root.
+ * Neither is an edit: the marker is a decoration, the attribute is on the
+ * element, and the document is untouched. Turning the mode off simply removes
+ * the attribute, so the rules below stop applying without anything to undo.
+ *
+ * The dim is `opacity` rather than a colour so that a picture, a table or a
+ * highlighted span dims with the text instead of staying bright in a dim
+ * paragraph. `.cm-gutters` is left alone: the line numbers are how a reader
+ * finds their place, and dimming them is dimming the map.
+ *
+ * The WYSIWYG root is also `[data-newmd-document]`, so both attributes sit on
+ * one element — the child combinator is what keeps the rule on the document's
+ * own blocks rather than on `.ProseMirror`'s wrapper.
+ */
+.cm-editor[data-focus-mode] .cm-line {
+  opacity: 0.35;
+  transition: opacity 120ms ease;
+}
+
+.cm-editor[data-focus-mode] .cm-line.cm-focus-line {
+  opacity: 1;
+}
+
+[data-newmd-document][data-focus-mode] > * {
+  opacity: 0.35;
+  transition: opacity 120ms ease;
+}
+
+[data-newmd-document][data-focus-mode] > .newmd-focus-block {
+  opacity: 1;
+}

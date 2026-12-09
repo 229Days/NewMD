@@ -28,6 +28,10 @@ export type AppSettings = {
   showSidebar: boolean;
   showStatusBar: boolean;
   spellcheck: boolean;
+  /** Dim everything but the block the caret is in (ADR-0005 §2.12). */
+  focusMode: boolean;
+  /** Keep the caret's block in the middle of the view as it moves. */
+  typewriterMode: boolean;
   /** Where pasted images land, relative to the markdown file. */
   imageDirName: string;
 };
@@ -46,6 +50,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showSidebar: true,
   showStatusBar: true,
   spellcheck: true,
+  // Both start off: they change where the eye is, and a reader who has not
+  // asked for that should not have it happen on first launch.
+  focusMode: false,
+  typewriterMode: false,
   imageDirName: "assets",
 };
 

@@ -2,6 +2,7 @@ import {
   HOTKEY_ACTIONS,
   chordOfEvent,
   formatChord,
+  isFunctionKey,
   useSettings,
   useUi,
   type Locale,
@@ -222,6 +223,32 @@ export function SettingsPopover() {
         />
       </div>
 
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <label htmlFor="settings-focus-mode" className="text-[12px] text-[var(--fg-muted)]">
+          {t("settings.focusMode")}
+        </label>
+        <input
+          id="settings-focus-mode"
+          type="checkbox"
+          checked={settings.focusMode}
+          onChange={(event) => void setSetting("focusMode", event.target.checked)}
+          className="size-4 accent-[var(--accent)]"
+        />
+      </div>
+
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <label htmlFor="settings-typewriter-mode" className="text-[12px] text-[var(--fg-muted)]">
+          {t("settings.typewriterMode")}
+        </label>
+        <input
+          id="settings-typewriter-mode"
+          type="checkbox"
+          checked={settings.typewriterMode}
+          onChange={(event) => void setSetting("typewriterMode", event.target.checked)}
+          className="size-4 accent-[var(--accent)]"
+        />
+      </div>
+
       <SectionHeading>{t("hotkeys.title")}</SectionHeading>
       <ul>
         {HOTKEY_ACTIONS.map((action) => {
@@ -251,10 +278,10 @@ export function SettingsPopover() {
               event.preventDefault();
               return;
             }
-            // The dispatcher only ever reads chords carrying Mod, so a binding
-            // without one could not fire: stay armed until one arrives rather
-            // than storing something dead.
-            if (!event.ctrlKey && !event.metaKey) {
+            // The dispatcher reads chords carrying Mod and bare function keys
+            // (F8 / F9 — ADR-0005 §2.12). Anything else could not fire, so stay
+            // armed rather than storing something dead.
+            if (!event.ctrlKey && !event.metaKey && !isFunctionKey(event.key)) {
               event.preventDefault();
               return;
             }

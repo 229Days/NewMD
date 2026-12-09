@@ -32,6 +32,8 @@ export type HotkeyActionId =
   | "replace"
   | "insertImage"
   | "toggleMode"
+  | "focusMode"
+  | "typewriterMode"
   | "toggleSidebar"
   | "settings";
 
@@ -133,6 +135,21 @@ export const HOTKEY_ACTIONS: readonly HotkeyAction[] = [
     firesInEditable: true,
   },
   {
+    id: "focusMode",
+    // Typora's own key, and a bare one on purpose: the function row is where a
+    // reader looks for "how the editor behaves", and F8 needs no modifier —
+    // which is why the dispatcher accepts function keys without Mod.
+    defaultBinding: "F8",
+    labelKey: "hotkeys.focusMode",
+    firesInEditable: true,
+  },
+  {
+    id: "typewriterMode",
+    defaultBinding: "F9",
+    labelKey: "hotkeys.typewriterMode",
+    firesInEditable: true,
+  },
+  {
     id: "toggleSidebar",
     defaultBinding: "Mod+B",
     labelKey: "hotkeys.toggleSidebar",
@@ -206,6 +223,17 @@ export function formatChord(chord: string): string {
   const canonical = normalizeChord(chord);
   if (canonical === "") return "";
   return canonical.replace(/^Mod\+/, "Ctrl+").replace(/^Mod$/, "Ctrl");
+}
+
+/**
+ * Whether `key` names a function key (F1–F24).
+ *
+ * These are the one chord that stands without a modifier: F8 is a whole
+ * shortcut, not half of one. The dispatcher and the panel's rebinding both ask
+ * this rather than each spelling the range out.
+ */
+export function isFunctionKey(key: string): boolean {
+  return /^F([1-9]|1[0-9]|2[0-4])$/.test(key);
 }
 
 /** The subset of `KeyboardEvent` a chord is read from. */
