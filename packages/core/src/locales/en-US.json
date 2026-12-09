@@ -106,6 +106,7 @@
   "actions": {
     "expandFolder": "Expand folder",
     "exportHtml": "Export as HTML",
+    "exportPdf": "Export as PDF",
     "exported": "Exported {{name}}",
     "exportedWithImages": "Exported {{name}}, but {{count}} image(s) stayed behind",
     "failed": "{{label}} failed: {{message}}",
@@ -131,6 +132,7 @@
     "capturing": "Press a new shortcut",
     "closeDocument": "Close document",
     "exportHtml": "Export as HTML",
+    "exportPdf": "Export as PDF",
     "find": "Find",
     "insertImage": "Insert image",
     "newDocument": "New document",
@@ -168,6 +170,7 @@
     "title": "Settings"
   },
   "export": {
-    "html": "HTML page"
+    "html": "HTML page",
+    "pdf": "PDF document"
   }
 }

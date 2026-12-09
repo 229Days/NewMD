@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   handleCloseDocument,
   handleExportHtml,
+  handleExportPdf,
   handleNewDocument,
   handleOpenFile,
   handleOpenFolder,
@@ -53,8 +54,8 @@ function Button({ label, onClick, title, primary, disabled, menuOpen, children }
  * breaks first in a narrow window, and 「导出」 is one verb with four objects —
  * so it is one button whose menu grows as the backends land. What is in the menu
  * is what the app can actually write: an entry that does nothing when pressed is
- * a worse answer than a menu with one entry in it, which is why PDF, DOCX and
- * Markdown arrive here one at a time (§2.15) rather than as three dead rows now.
+ * a worse answer than a short menu, which is why PDF, DOCX and Markdown arrive
+ * here one at a time (§2.15) rather than as dead rows now.
  *
  * The four also go into `HOTKEY_ACTIONS` as they land, so each is rebindable
  * exactly where every other command is.
@@ -85,7 +86,13 @@ function ExportMenu() {
     };
   }, [open]);
 
-  const formats = [{ id: "html", label: t("export.html"), run: handleExportHtml }];
+  const formats = [
+    { id: "html", label: t("export.html"), run: handleExportHtml },
+    // The PDF entry is the HTML page plus the platform's print dialog, which is
+    // why it sits beside HTML rather than after the other two: it is the same
+    // output, reached through the printer (ADR-0005 §2.9).
+    { id: "pdf", label: t("export.pdf"), run: handleExportPdf },
+  ];
 
   return (
     <div ref={menuRef} className="relative">

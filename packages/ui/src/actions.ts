@@ -19,7 +19,7 @@ import {
   useWorkspace,
 } from "@newmd/core";
 import { saveLocalImage } from "@newmd/core/editor";
-import { renderDocumentHtml } from "@newmd/export";
+import { printHtml, renderDocumentHtml } from "@newmd/export";
 import { confirmAction } from "./dialog";
 
 /** The part of an error worth showing: what went wrong, not its stack. */
@@ -206,6 +206,35 @@ export function handleRevealHeading(target: HeadingTarget): void {
 }
 
 /**
+ * The document's name without its extension: what an export is titled and named
+ * after. `notes.md` exports as `notes.html` — the name the reader who receives
+ * it expects to find, not the one it had here.
+ */
+function exportBaseName(fileName: string): string {
+  const extension = getPlatform().pathExtension(fileName);
+  return extension === null ? fileName : fileName.slice(0, -(extension.length + 1));
+}
+
+/**
+ * The page both export destinations are built from (ADR-0005 §2.6, §2.9).
+ *
+ * One renderer, because HTML and PDF are one output reached two ways: written
+ * to disk by the app, or handed to the platform's printer. Keeping the options
+ * here means the two cannot drift into different pages — a difference a reader
+ * would only discover by printing and comparing.
+ */
+function exportPage(content: string, base: string, docPath: string | null) {
+  return renderDocumentHtml(content, {
+    theme: useUi.getState().theme,
+    title: base,
+    settings: useSettings.getState().settings,
+    // Absent for a document that has never been saved, which is a reason the
+    // export knows how to report (ADR-0005 §2.6).
+    docPath: docPath ?? undefined,
+  });
+}
+
+/**
  * Write the document out as one self-contained HTML page (ADR-0005 §2.6).
  *
  * The page is built from the document's *text*, not from whatever the editor
@@ -232,24 +261,14 @@ export async function handleExportHtml(): Promise<void> {
 
   await report("actions.exportHtml", async () => {
     const platform = getPlatform();
-    // Same name, other extension: `notes.md` is exported as `notes.html`, which
-    // is the name the reader who receives it expects to find.
-    const extension = platform.pathExtension(fileName);
-    const base = extension === null ? fileName : fileName.slice(0, -(extension.length + 1));
+    const base = exportBaseName(fileName);
 
     const chosen = await platform.pickSavePath(`${base}.html`, [
       { name: t("common.html"), extensions: ["html", "htm"] },
     ]);
     if (chosen === null) return;
 
-    const { html, report: exported } = await renderDocumentHtml(content, {
-      theme: useUi.getState().theme,
-      title: base,
-      settings: useSettings.getState().settings,
-      // Absent for a document that has never been saved, which is a reason the
-      // export knows how to report (ADR-0005 §2.6).
-      docPath: docPath ?? undefined,
-    });
+    const { html, report: exported } = await exportPage(content, base, docPath);
     await platform.writeTextFile(chosen, html);
 
     const name = platform.pathFileName(chosen) ?? chosen;
@@ -262,6 +281,36 @@ export async function handleExportHtml(): Promise<void> {
           ? t("actions.exported", { name })
           : t("actions.exportedWithImages", { name, count: leftBehind }),
       );
+  });
+}
+
+/**
+ * Print the document (ADR-0005 §2.9).
+ *
+ * The PDF backend is the HTML one plus the system's print dialog, so the page
+ * built here is the same page `handleExportHtml` writes — one renderer, two
+ * destinations. The difference is what the app does *not* do: no save dialog,
+ * no file. The PDF exists only if the reader chooses "Print to PDF" in the
+ * dialog the platform opens, which is the trade §2.9 made for needing no Rust
+ * command and no font embedding.
+ *
+ * There is no success toast because there is no success to report: the dialog
+ * returns whether or not anything was printed. A failed print does reach the
+ * reader, through `report`.
+ */
+export async function handleExportPdf(): Promise<void> {
+  const doc = useEditor.getState().doc;
+  if (doc === null) return;
+
+  // Read before the dialog opens, for the same reason the HTML export does:
+  // what is printed is what the document said when the reader asked.
+  const { content, path: docPath, fileName } = doc;
+
+  await report("actions.exportPdf", async () => {
+    const { html } = await exportPage(content, exportBaseName(fileName), docPath);
+    // The frame, the wait for it, and the dialog are `packages/export`'s; this
+    // side only decides what page is printed.
+    await printHtml(html);
   });
 }
 

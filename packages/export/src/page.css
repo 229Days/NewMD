@@ -12,9 +12,9 @@
  * invisible; in the dark one the document is `--fg: #e6edf3` on white, which is
  * to say unreadable in exactly the theme its author chose.
  *
- * Kept to what a page needs and a document does not: no measure, no type scale,
- * no print rules. `@page` belongs to the PDF backend (ADR-0005 §2.9) and lands
- * here when that slice does.
+ * Kept to what a page needs and a document does not: no measure, no type scale.
+ * The print rules below are the one exception, because they are about the same
+ * thing this file is — the page the document sits on.
  */
 
 /* The canvas is painted by the root element; `body` below paints the box. */
@@ -29,4 +29,49 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-ui);
+}
+
+/*
+ * The printed page (ADR-0005 §2.9).
+ *
+ * The PDF backend is this page plus a call to the system printer, so the paper
+ * is described here rather than in a second stylesheet. `@page` reaches only
+ * the paginator: it changes nothing on screen, and in a saved HTML file it is
+ * what makes printing that file behave like printing from the app.
+ *
+ * A4 rather than the reader's default, because a document written here is one
+ * of two things for 中文 readers — a page of A4 — and the alternative is
+ * whatever paper the printer last had.
+ */
+@page {
+  size: A4;
+  margin: 20mm 18mm;
+}
+
+@media print {
+  /* The document's gutter is a screen affordance. On paper the `@page` margin
+     is the margin, and paying it twice narrows the measure for nothing. */
+  [data-newmd-document] {
+    padding: 0;
+  }
+
+  /* A heading at the foot of a page, with its section overleaf, is the break
+     every printed document gets wrong. Keep a heading with what follows it. */
+  [data-newmd-document] h1,
+  [data-newmd-document] h2,
+  [data-newmd-document] h3,
+  [data-newmd-document] h4,
+  [data-newmd-document] h5,
+  [data-newmd-document] h6 {
+    break-after: avoid;
+  }
+
+  /* Blocks that read as one thing are kept whole. A table is allowed to break
+     — a long one has to — but not between two rows of it. */
+  [data-newmd-document] pre,
+  [data-newmd-document] blockquote,
+  [data-newmd-document] img,
+  [data-newmd-document] tr {
+    break-inside: avoid;
+  }
 }

@@ -198,6 +198,23 @@ describe("the page the export writes", () => {
     expect(html).toMatch(/html\s*\{[^}]*background:\s*var\(--bg\)/);
   });
 
+  it("carries the page box the printer reads", async () => {
+    // ADR-0005 §2.9: the PDF backend is this page plus a print call, so the
+    // paper is described here rather than in a second stylesheet. Without
+    // `@page` a print run uses the reader's default margins on whatever paper
+    // the printer happens to hold.
+    //
+    // Asserted against the text because a page box exists only to the
+    // paginator, and jsdom has neither pagination nor a cascade.
+    const { html } = await renderDocumentHtml(SAMPLE, { theme: "light" });
+    const css = parse(html).querySelector("style")?.textContent ?? "";
+
+    expect(css).toMatch(/@page\s*\{[^}]*size:\s*A4/);
+    expect(css).toMatch(/@page\s*\{[^}]*margin:/);
+    // A heading left alone at the foot of a page is the thing print CSS is for.
+    expect(css).toMatch(/@media print\s*\{[\s\S]*break-inside:\s*avoid/);
+  });
+
   it("writes one theme, and says which one it is", async () => {
     // ADR-0005 §2.8: a snapshot, in the theme the writer was looking at.
     const dark = await renderDocumentHtml(SAMPLE, { theme: "dark" });

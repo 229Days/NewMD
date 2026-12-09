@@ -25,6 +25,7 @@ export type HotkeyActionId =
   | "closeDocument"
   | "reload"
   | "exportHtml"
+  | "exportPdf"
   | "find"
   | "replace"
   | "insertImage"
@@ -89,6 +90,14 @@ export const HOTKEY_ACTIONS: readonly HotkeyAction[] = [
     // Mod+E belongs to whatever the platform already does with it.
     defaultBinding: "Mod+Shift+E",
     labelKey: "hotkeys.exportHtml",
+    firesInEditable: true,
+  },
+  {
+    id: "exportPdf",
+    // The sibling of `Mod+Shift+E` by one letter, and P for both print and
+    // PDF — the dialog this opens is the platform's print dialog.
+    defaultBinding: "Mod+Shift+P",
+    labelKey: "hotkeys.exportPdf",
     firesInEditable: true,
   },
   { id: "find", defaultBinding: "Mod+F", labelKey: "hotkeys.find", firesInEditable: true },

@@ -106,6 +106,7 @@
   "actions": {
     "expandFolder": "展开文件夹",
     "exportHtml": "导出为 HTML",
+    "exportPdf": "导出为 PDF",
     "exported": "已导出 {{name}}",
     "exportedWithImages": "已导出 {{name}}，但 {{count}} 张图片没能带进文件",
     "failed": "{{label}}失败：{{message}}",
@@ -131,6 +132,7 @@
     "capturing": "请按下新的快捷键",
     "closeDocument": "关闭文档",
     "exportHtml": "导出为 HTML",
+    "exportPdf": "导出为 PDF",
     "find": "查找",
     "insertImage": "插入图片",
     "newDocument": "新建文档",
@@ -168,6 +170,7 @@
     "title": "设置"
   },
   "export": {
-    "html": "HTML 网页"
+    "html": "HTML 网页",
+    "pdf": "PDF 文档"
   }
 }
