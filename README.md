@@ -111,6 +111,7 @@ Not in place yet, but required by the ADR: Playwright end-to-end tests, and a Ch
 
 - [ADR-0001 — overall architecture](docs/adr/0001-typora-like-markdown-editor.md) (Chinese): why Tauri over Electron, why Milkdown, what is in and out of v1.0, and the milestone boundaries.
 - [HANDOFF](docs/HANDOFF.md) (Chinese): where the project stands and what to pick up next.
+- [RELEASE](docs/RELEASE.md) (Chinese): the checklist between here and a build that can be handed to someone else — remaining slices, manual checks, licensing, and the decisions only the maintainer can make.
 
 ---
 
