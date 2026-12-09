@@ -170,6 +170,8 @@
       "en-US": "English",
       "zh-CN": "中文"
     },
+    "spellcheck": "Spell check",
+    "spellcheckHint": "Uses the system dictionary: works for English, not for Chinese.",
     "theme": "Theme",
     "themes": {
       "dark": "Dark",

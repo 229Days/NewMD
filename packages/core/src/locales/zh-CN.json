@@ -170,6 +170,8 @@
       "en-US": "English",
       "zh-CN": "中文"
     },
+    "spellcheck": "拼写检查",
+    "spellcheckHint": "使用系统词典：英文有效，中文不适用。",
     "theme": "主题",
     "themes": {
       "dark": "深色",

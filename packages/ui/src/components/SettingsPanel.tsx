@@ -224,6 +224,25 @@ export function SettingsPopover() {
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2">
+        <label htmlFor="settings-spellcheck" className="text-[12px] text-[var(--fg-muted)]">
+          {t("settings.spellcheck")}
+        </label>
+        <input
+          id="settings-spellcheck"
+          type="checkbox"
+          checked={settings.spellcheck}
+          onChange={(event) => void setSetting("spellcheck", event.target.checked)}
+          className="size-4 accent-[var(--accent)]"
+        />
+      </div>
+      {/* ADR-0005 §2.13: the switch drives the platform's dictionary and
+          nothing else, so the line under it says what that buys and what it
+          does not. */}
+      <p className="mt-1 text-[11px] leading-snug text-[var(--fg-subtle)]">
+        {t("settings.spellcheckHint")}
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
         <label htmlFor="settings-focus-mode" className="text-[12px] text-[var(--fg-muted)]">
           {t("settings.focusMode")}
         </label>
