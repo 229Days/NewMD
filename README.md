@@ -1,6 +1,6 @@
-# NewMD
+# 一页如歌 · Pagelira
 
-A Typora-like Markdown editor for the desktop: a real WYSIWYG surface when you want to write, a real Markdown source view when you need one, and the same document in both — switched without losing a byte.
+**一页如歌** (Latin name **Pagelira**, formerly NewMD) is a Typora-like Markdown editor for the desktop: a real WYSIWYG surface when you want to write, a real Markdown source view when you need one, and the same document in both — switched without losing a byte.
 
 Built with **Tauri 2** + **React 19** + **TypeScript**. The editor core is plain web code with no Tauri dependency, so it also runs in a browser.
 
@@ -118,7 +118,7 @@ Not in place yet, but required by the ADR: Playwright end-to-end tests, and a Ch
 ## Known gaps
 
 - No end-to-end test infrastructure yet.
-- No installer package — only the web build is wired up.
+- Installers (NSIS and MSI) are produced by `pnpm tauri build`, but they are not code-signed.
 - No screenshots in this README; the UI has moved on since the last capture.
 - Bundle size: the main chunk is over 500 kB.
 - No license file has been chosen.

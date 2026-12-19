@@ -1,4 +1,4 @@
-# NewMD 发布清单（RELEASE）
+# 一页如歌（Pagelira）发布清单（RELEASE）
 
 > 给「发布一个能装、能发给别人试的版本」用的勾选表。设计与决策在
 > [ADR-0001](adr/0001-typora-like-markdown-editor.md) 与
@@ -14,12 +14,12 @@
 每片合入前都要能复现这一行（命令见 HANDOFF §7）：
 
 ```
-pnpm test          core 473 / 41 文件，ui 75 / 12，export 54 / 4
+pnpm test          core 473 / 41 文件，ui 76 / 12，export 54 / 4
 pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.22 MiB + MSI 13.76 MiB 已产出（未签名；HANDOFF §3.21）
+pnpm tauri build   ✅ 0 —— NSIS 13.22 MiB + MSI 13.75 MiB 已产出（未签名；HANDOFF §3.22）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -40,10 +40,11 @@ golden             21 个语料，6 个带 .expected.md
       一致；关掉开关后滚动行为复原（已进 §2 手测表）。
 - [x] **⑧ 拼写检查开关**（§2.13）—— `d8d9aa3`。验收仍欠真机：开关生效、刷新后保留；
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
-- [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过，产出 NSIS
-      `NewMD_0.1.0_x64-setup.exe`（13.22 MiB）与 MSI `NewMD_0.1.0_x64_en-US.msi`（13.76 MiB）；
-      哈希与预置的缓存见 HANDOFF §3.21。**真机验收仍欠**（§2 最后一条）：干净机器上安装、启动、
-      打开文件、四种导出各走一遍、卸载干净。验收见 §4 的最后一项。
+- [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-19 定名
+      「一页如歌 / Pagelira」后重打包，产出 NSIS `一页如歌_0.1.0_x64-setup.exe`（13.22 MiB）与
+      MSI `一页如歌_0.1.0_x64_zh-CN.msi`（13.75 MiB）；哈希与预置的缓存见 HANDOFF §3.22 / §3.21。
+      **真机验收仍欠**（§2 最后一条）：干净机器上安装、启动、打开文件、四种导出各走一遍、卸载干净。
+      验收见 §4 的最后一项。
 
 ---
 
@@ -78,8 +79,8 @@ golden             21 个语料，6 个带 .expected.md
 ## 3. 发布合规与身份
 
 - [ ] **`LICENSE`** —— 仓库是 public 的，却没有许可文件。发布前必须补（选一个，MIT / Apache-2.0）。
-- [ ] **产品名与图标** —— 今天 `NewMD` 是 ADR-0001 §6 未决问题 1 里的代号；
-      `tauri.conf.json` 的 `productName` / `identifier` / 图标要一起定。
+- [ ] **产品名与图标** —— 产品名 2026-12-19 定为**一页如歌**（拉丁名 **Pagelira**，中文优先；
+      HANDOFF §3.22）；`tauri.conf.json` 的 `productName` / `identifier` 已跟着改。产品图标仍待定。
 - [ ] **版本号** —— 现在是 `0.1.0`；发第一个可安装版本前决定是 `0.1.0` 还是 `1.0.0`。
 - [ ] **README** —— 补截图（当前明确写着「UI 已变，图过期」），更新 Known gaps。
 - [ ] **ADR 同步** —— §4 里程碑表还停在 M4/M5 未完成的状态（HANDOFF §5.3）。
