@@ -9,6 +9,7 @@ import {
   type HotkeyActionId,
 } from "@newmd/core";
 import { useEffect } from "react";
+import { useT } from "./useT";
 import {
   handleCloseDocument,
   handleExportHtml,
@@ -112,6 +113,8 @@ export function useHotkeys(): void {
 
 /** Mirror the current document into the native window title. */
 export function useWindowTitle(): void {
+  const t = useT();
+  const locale = useSettings((s) => s.settings.locale);
   const fileName = useEditor((s) => s.doc?.fileName ?? null);
   const dirty = useEditor((s) => {
     const doc = s.doc;
@@ -120,11 +123,11 @@ export function useWindowTitle(): void {
   const theme = useUi((s) => s.theme);
 
   useEffect(() => {
-    const parts = ["NewMD"];
+    const parts = [t("app.name")];
     if (fileName) parts.push(dirty ? `• ${fileName}` : fileName);
     document.title = parts.join(" — ");
     document.documentElement.dataset.theme = theme;
-  }, [fileName, dirty, theme]);
+  }, [fileName, dirty, theme, locale, t]);
 }
 
 /** Push user typography settings into the CSS variable layer. */

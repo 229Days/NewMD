@@ -1,6 +1,7 @@
 {
   "app": {
-    "bootFailed": "NewMD 启动失败"
+    "bootFailed": "一页如歌启动失败",
+    "name": "一页如歌"
   },
   "common": {
     "cancel": "取消",

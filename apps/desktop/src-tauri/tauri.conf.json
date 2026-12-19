@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NewMD",
+  "productName": "一页如歌",
   "version": "0.1.0",
-  "identifier": "com.newmd.editor",
+  "identifier": "com.pagelira.editor",
   "build": {
     "beforeDevCommand": "pnpm run dev:web",
     "devUrl": "http://localhost:5173",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "NewMD",
+        "title": "一页如歌",
         "width": 1280,
         "height": 860,
         "minWidth": 760,
@@ -33,6 +33,14 @@
     "targets": ["nsis", "msi"],
     "category": "Productivity",
     "shortDescription": "A Typora-like Markdown editor",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"]
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "languages": ["SimpChinese", "English"]
+      },
+      "wix": {
+        "language": "zh-CN"
+      }
+    }
   }
 }

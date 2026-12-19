@@ -173,4 +173,17 @@ describe("the appearance section of the settings panel", () => {
       expect(document.head.querySelector("#user-css")).toBeNull();
     });
   });
+
+  it("puts the localized product name in the window title", async () => {
+    await renderPanel();
+    expect(document.title).toBe("一页如歌");
+
+    await act(async () => {
+      await useSettings.getState().set("locale", "en-US");
+    });
+
+    await waitFor(() => {
+      expect(document.title).toBe("Pagelira");
+    });
+  });
 });

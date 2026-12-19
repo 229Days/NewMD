@@ -2,7 +2,7 @@
 name = "newmd"
 version = "0.1.0"
 description = "A Typora-like Markdown editor"
-authors = ["NewMD contributors"]
+authors = ["Pagelira contributors"]
 edition = "2021"
 rust-version = "1.77"
 

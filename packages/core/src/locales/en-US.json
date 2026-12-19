@@ -1,6 +1,7 @@
 {
   "app": {
-    "bootFailed": "Failed to start NewMD"
+    "bootFailed": "Failed to start Pagelira",
+    "name": "Pagelira"
   },
   "common": {
     "cancel": "Cancel",
