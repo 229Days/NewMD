@@ -1,11 +1,11 @@
 /**
  * Handing an exported page to the system's printer (ADR-0005 §2.9).
  *
- * This is the whole of the PDF backend. The page is the one the HTML backend
- * already writes, and the conversion to PDF belongs to the print dialog's own
- * "Print to PDF" — so nothing here is a second renderer, and no Rust command or
- * dependency is added. The Chinese-font risk ADR-0001 §5 carried is paid for by
- * the system font stack the CSS already names.
+ * This is the browser path. The page is the one the HTML backend already
+ * writes, and the conversion to PDF belongs to the print dialog's own "Print
+ * to PDF" — so nothing here is a second renderer. The desktop shell replaces
+ * this path through `PlatformAdapter.printHtml`: WebView2 ignores an iframe's
+ * `print()` (HANDOFF §3.24), so there a real top-level window is used instead.
  *
  * The frame exists for one reason: `print()` prints the window it is called on,
  * and the app's own window is the editor. So the page is loaded into a frame

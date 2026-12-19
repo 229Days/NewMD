@@ -175,8 +175,16 @@ describe("the appearance section of the settings panel", () => {
   });
 
   it("puts the localized product name in the window title", async () => {
+    const nativeTitles: string[] = [];
+    setPlatform({
+      ...fakePlatform(),
+      setWindowTitle: async (title) => {
+        nativeTitles.push(title);
+      },
+    });
     await renderPanel();
     expect(document.title).toBe("一页如歌");
+    expect(nativeTitles.at(-1)).toBe("一页如歌");
 
     await act(async () => {
       await useSettings.getState().set("locale", "en-US");
@@ -184,6 +192,7 @@ describe("the appearance section of the settings panel", () => {
 
     await waitFor(() => {
       expect(document.title).toBe("Pagelira");
+      expect(nativeTitles.at(-1)).toBe("Pagelira");
     });
   });
 });

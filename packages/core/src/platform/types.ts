@@ -81,6 +81,26 @@ export interface PlatformAdapter {
   pathFileName(path: string): string | null;
   pathExtension(path: string): string | null;
 
+  // ---- shell integration (desktop only) ----
+  /**
+   * Set the native window title. Without this the webview's `document.title`
+   * changes but the Windows title bar keeps the static title from the config.
+   */
+  setWindowTitle?(title: string): Promise<void>;
+  /** Markdown files the app was launched with (argv), once per launch. */
+  takeLaunchFiles?(): Promise<string[]>;
+  /**
+   * Files handed to an already-running instance (a second launch or a drop on
+   * the desktop shortcut). Calls `listener` with absolute paths; resolves to
+   * the unsubscribe function.
+   */
+  onOpenFiles?(listener: (paths: string[]) => void): Promise<() => void>;
+  /**
+   * Hand an exported HTML page to the system printer. The desktop shell has
+   * to open a top-level window for this: WebView2 ignores an iframe's print().
+   */
+  printHtml?(html: string): Promise<void>;
+
   // ---- app-scoped persistence (settings, recent list, crash buffers) ----
   /** Stored JSON value, or null when the key has never been written. */
   readAppData(key: string): Promise<JsonValue | null>;

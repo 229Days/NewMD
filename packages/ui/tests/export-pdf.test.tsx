@@ -29,6 +29,7 @@ import {
   useEditor,
   useSettings,
   useUi,
+  type PlatformAdapter,
 } from "@newmd/core";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -75,7 +76,7 @@ function printedPage(printed: string[]): Document {
   return new DOMParser().parseFromString(first, "text/html");
 }
 
-function installPlatform(): void {
+function installPlatform(overrides: Partial<PlatformAdapter> = {}): void {
   setPlatform({
     ...fakePlatform(),
     pickSavePath: async (defaultName, filters) => {
@@ -95,6 +96,7 @@ function installPlatform(): void {
     pathParent,
     pathFileName,
     pathExtension,
+    ...overrides,
   });
 }
 
@@ -169,6 +171,23 @@ describe("exporting the document as PDF", () => {
     // A failed print is not a failed export that can be retried silently: the
     // reader has to be told the dialog never appeared.
     expect(printed).toEqual([]);
+  });
+
+  it("uses the desktop shell's top-level print window when the platform has one", async () => {
+    const printed: string[] = [];
+    installPlatform({
+      printHtml: async (html) => {
+        printed.push(html);
+      },
+    });
+
+    await act(async () => {
+      await handleExportPdf();
+    });
+
+    expect(printed).toHaveLength(1);
+    expect(printed[0]).toContain("data-newmd-document");
+    expect(document.querySelectorAll("iframe")).toHaveLength(0);
   });
 });
 

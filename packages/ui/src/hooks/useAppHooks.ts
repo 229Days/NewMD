@@ -1,7 +1,9 @@
 import {
   HOTKEY_ACTIONS,
   chordOfEvent,
+  getPlatform,
   hotkeyIndex,
+  isPlatformRegistered,
   isFunctionKey,
   useEditor,
   useSettings,
@@ -121,13 +123,22 @@ export function useWindowTitle(): void {
     return doc !== null && doc.content !== doc.savedContent;
   });
   const theme = useUi((s) => s.theme);
+  const ready = useUi((s) => s.ready);
 
   useEffect(() => {
     const parts = [t("app.name")];
     if (fileName) parts.push(dirty ? `• ${fileName}` : fileName);
-    document.title = parts.join(" — ");
+    const title = parts.join(" — ");
+    document.title = title;
+    // The first render happens before bootstrapCore registers the adapter;
+    // `ready` re-runs this once it has. Without the guard the hook throws on
+    // mount and React unmounts the whole shell.
+    if (isPlatformRegistered()) {
+      const native = getPlatform().setWindowTitle?.(title);
+      if (native !== undefined) void native.catch(() => {});
+    }
     document.documentElement.dataset.theme = theme;
-  }, [fileName, dirty, theme, locale, t]);
+  }, [fileName, dirty, theme, locale, t, ready]);
 }
 
 /** Push user typography settings into the CSS variable layer. */

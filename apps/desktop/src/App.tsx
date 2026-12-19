@@ -1,5 +1,5 @@
 import { bootstrapCore, createBrowserAdapter } from "@newmd/core";
-import { AppShell, useT } from "@newmd/ui";
+import { AppShell, handleOpenPath, useT } from "@newmd/ui";
 import { useEffect, useState } from "react";
 import { createTauriAdapter, isTauri } from "./platform/tauri";
 
@@ -9,9 +9,29 @@ export default function App() {
 
   useEffect(() => {
     const adapter = isTauri() ? createTauriAdapter() : createBrowserAdapter();
-    bootstrapCore(adapter).catch((err: unknown) => {
+    let disposed = false;
+    let stopListening: (() => void) | undefined;
+    const openFiles = (paths: string[]): void => {
+      for (const path of paths) void handleOpenPath(path);
+    };
+
+    void (async () => {
+      await bootstrapCore(adapter);
+      if (disposed) return;
+      stopListening = await adapter.onOpenFiles?.(openFiles);
+      if (disposed) {
+        stopListening?.();
+        return;
+      }
+      openFiles((await adapter.takeLaunchFiles?.()) ?? []);
+    })().catch((err: unknown) => {
       setBootError(err instanceof Error ? err.message : String(err));
     });
+
+    return () => {
+      disposed = true;
+      stopListening?.();
+    };
   }, []);
 
   if (bootError) {

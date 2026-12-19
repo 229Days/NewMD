@@ -284,8 +284,6 @@ interface Prepared {
   diagrams: Map<string, Picture>;
   failedDiagrams: string[];
   footnoteBodies: Map<string, readonly Nodes[]>;
-  /** Ordered-list starts other than 1, each needing its own numbering. */
-  orderedStarts: Set<number>;
 }
 
 async function prepare(root: Nodes, docPath: string | undefined): Promise<Prepared> {
@@ -295,7 +293,6 @@ async function prepare(root: Nodes, docPath: string | undefined): Promise<Prepar
   const urls: string[] = [];
   const sources: string[] = [];
   const footnoteBodies = new Map<string, readonly Nodes[]>();
-  const orderedStarts = new Set<number>();
 
   walk(root, (node) => {
     const type: string = node.type;
@@ -308,11 +305,6 @@ async function prepare(root: Nodes, docPath: string | undefined): Promise<Prepar
     } else if (type === "footnoteDefinition") {
       const definition = node as { label?: string; children: readonly Nodes[] };
       footnoteBodies.set(definition.label ?? "", definition.children);
-    } else if (type === "list") {
-      const list = node as { ordered?: boolean | null; start?: number | null };
-      if (list.ordered === true && typeof list.start === "number" && list.start !== 1) {
-        orderedStarts.add(list.start);
-      }
     }
   });
 
@@ -364,7 +356,7 @@ async function prepare(root: Nodes, docPath: string | undefined): Promise<Prepar
     }
   }
 
-  return { pictures, notices, diagrams, failedDiagrams, footnoteBodies, orderedStarts };
+  return { pictures, notices, diagrams, failedDiagrams, footnoteBodies };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -397,6 +389,8 @@ interface Build {
   footnoteIds: Map<string, number>;
   /** Headings, for a `[TOC]` that has to become something. */
   headings: { depth: number; text: string }[];
+  /** Each independent ordered list gets its own numbering reference and start. */
+  numbering: Map<string, number>;
   settings: DocumentDocxOptions["settings"];
 }
 
@@ -532,15 +526,29 @@ function headingLevelOf(b: Build, depth: number): HeadingStyle {
   return b.d.HeadingLevel[key];
 }
 
-/** An ordered list's numbering reference, one per starting number. */
-function orderedReference(start: number | null | undefined): string {
-  const from = typeof start === "number" && start > 1 ? start : 1;
-  return from === 1 ? "ordered" : `ordered-${from}`;
+/**
+ * Reserve a fresh numbering reference for an ordered list.
+ *
+ * Sharing a reference between two list blocks makes Word continue the second
+ * list from where the first stopped — so each block gets its own reference,
+ * while a nested list inherits its parent's.
+ */
+function addOrderedList(b: Build, start: number | null | undefined): string {
+  const reference = `ordered-${b.numbering.size + 1}`;
+  b.numbering.set(reference, typeof start === "number" && start > 1 ? start : 1);
+  return reference;
 }
 
-function listBlocks(b: Build, node: ListNode, level: number, quote: number): Block[] {
+function listBlocks(
+  b: Build,
+  node: ListNode,
+  level: number,
+  quote: number,
+  orderedRef?: string,
+): Block[] {
   const { d } = b;
-  const reference = node.ordered === true ? orderedReference(node.start) : "bullet";
+  const reference =
+    node.ordered === true ? (orderedRef ?? addOrderedList(b, node.start)) : "bullet";
   const out: Block[] = [];
   const indent = quote * QUOTE_INDENT;
 
@@ -567,7 +575,10 @@ function listBlocks(b: Build, node: ListNode, level: number, quote: number): Blo
     }
 
     for (const child of first?.type === "paragraph" ? rest : entry.children) {
-      if (child.type === "list") out.push(...listBlocks(b, child, level + 1, quote));
+      if (child.type === "list")
+        out.push(
+          ...listBlocks(b, child, level + 1, quote, node.ordered === true ? reference : undefined),
+        );
       else out.push(...blockOf(b, child, quote));
     }
   }
@@ -704,6 +715,33 @@ function blockOf(b: Build, node: Nodes, quote: number): Block[] {
   }
 }
 
+/**
+ * A CSS font-family stack is not a Word font name.
+ *
+ * `w:rFonts` takes one concrete font name of at most 31 characters, so the
+ * default stack (`"Segoe UI", "Microsoft YaHei", system-ui, sans-serif`) made
+ * Word report "unreadable content" and open the file only through its repair
+ * flow. Take the first concrete family, with quotes removed; skip the CSS
+ * generic keywords, which are not font names Word can look up.
+ */
+function wordFontOf(fontFamily: string): string | undefined {
+  for (const part of fontFamily.split(",")) {
+    const name = part
+      .trim()
+      .replace(/^["']|["']$/g, "")
+      .trim();
+    if (name === "" || name.length > 31 || /[()]/.test(name)) continue;
+    if (
+      /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|emoji|math|fangsong|ui-.+)$/i.test(
+        name,
+      )
+    )
+      continue;
+    return name;
+  }
+  return undefined;
+}
+
 /** The document's default typography, from the reader's settings. */
 function stylesOf(
   d: Docx,
@@ -712,11 +750,12 @@ function stylesOf(
   if (settings === undefined) return undefined;
   const px = settings.fontSize;
   const line = settings.lineHeight;
+  const font = settings.fontFamily === undefined ? undefined : wordFontOf(settings.fontFamily);
   return {
     default: {
       document: {
         run: {
-          ...(settings.fontFamily ? { font: settings.fontFamily } : {}),
+          ...(font === undefined ? {} : { font }),
           // Word counts type in half-points and line spacing in twentieths of
           // a point; 96 CSS pixels to the inch makes both conversions exact.
           ...(typeof px === "number" ? { size: Math.round(px * 1.5) } : {}),
@@ -731,8 +770,8 @@ function stylesOf(
   };
 }
 
-/** One numbering definition per ordered start, plus the bullet. */
-function numberingOf(d: Docx, starts: Set<number>): import("docx").INumberingOptions {
+/** One numbering definition per ordered-list reference, plus the bullet. */
+function numberingOf(d: Docx, starts: Map<string, number>): import("docx").INumberingOptions {
   const levels = (format: "bullet" | "decimal", start = 1) =>
     Array.from({ length: 6 }, (_, level) => ({
       level,
@@ -744,10 +783,9 @@ function numberingOf(d: Docx, starts: Set<number>): import("docx").INumberingOpt
 
   const config: import("docx").NumberingDefinition[] = [
     { reference: "bullet", levels: levels("bullet") },
-    { reference: "ordered", levels: levels("decimal") },
   ];
-  for (const start of starts) {
-    config.push({ reference: `ordered-${start}`, levels: levels("decimal", start) });
+  for (const [reference, start] of starts) {
+    config.push({ reference, levels: levels("decimal", start) });
   }
   return { config };
 }
@@ -774,7 +812,14 @@ export async function renderDocumentDocx(
   let nextFootnote = 1;
   for (const label of prepared.footnoteBodies.keys()) footnoteIds.set(label, nextFootnote++);
 
-  const build: Build = { d, prepared, footnoteIds, headings, settings: options.settings };
+  const build: Build = {
+    d,
+    prepared,
+    footnoteIds,
+    headings,
+    numbering: new Map(),
+    settings: options.settings,
+  };
 
   const body: Block[] = [];
   for (const node of root.children) body.push(...blockOf(build, node, 0));
@@ -798,7 +843,7 @@ export async function renderDocumentDocx(
   const styles = stylesOf(d, options.settings);
   const document = new d.Document({
     ...(options.title ? { title: options.title } : {}),
-    numbering: numberingOf(d, prepared.orderedStarts),
+    numbering: numberingOf(d, build.numbering),
     ...(Object.keys(footnotes).length > 0 ? { footnotes } : {}),
     ...(styles === undefined ? {} : { styles }),
     sections: [{ children: body }],

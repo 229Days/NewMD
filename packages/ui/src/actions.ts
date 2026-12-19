@@ -313,9 +313,10 @@ export async function handleExportPdf(): Promise<void> {
 
   await report("actions.exportPdf", async () => {
     const { html } = await exportPage(content, exportBaseName(fileName), docPath);
-    // The frame, the wait for it, and the dialog are `packages/export`'s; this
-    // side only decides what page is printed.
-    await printHtml(html);
+    // A plain browser prints the hidden frame; the desktop shell replaces this
+    // with a top-level print window because WebView2 ignores iframe.print().
+    const platformPrint = getPlatform().printHtml;
+    await (platformPrint === undefined ? printHtml(html) : platformPrint(html));
   });
 }
 

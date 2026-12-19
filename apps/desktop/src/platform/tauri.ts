@@ -18,6 +18,8 @@ import {
   type WriteResult,
 } from "@newmd/core";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Store } from "@tauri-apps/plugin-store";
 
 function extensionsOf(filters?: FileFilter[]): string[] {
@@ -109,6 +111,14 @@ export function createTauriAdapter(): PlatformAdapter {
     pathParent,
     pathFileName,
     pathExtension,
+
+    setWindowTitle: (title) => getCurrentWindow().setTitle(title),
+
+    takeLaunchFiles: () => invoke<string[]>("startup_files"),
+
+    onOpenFiles: (listener) => listen<string[]>("open-files", (event) => listener(event.payload)),
+
+    printHtml: (html) => invoke<void>("print_html", { html }),
 
     readAppData: async (key) => {
       const value = await store().then((s) => s.get(key));

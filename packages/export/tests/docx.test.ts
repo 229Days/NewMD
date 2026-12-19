@@ -138,6 +138,38 @@ describe("exporting the document as DOCX", () => {
     expect(numbering).toContain('w:start w:val="3"');
   });
 
+  it("starts every independent ordered list from its own start", async () => {
+    const { files, xml } = await exportDocx(
+      "1. one\n2. two\n\n### another\n\n1. again\n2. still\n\n### third\n\n3) three\n4) four\n",
+    );
+
+    const ids = [...xml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map((match) => match[1]);
+    expect(ids).toHaveLength(6);
+    expect(ids[2]).toBe(ids[3]);
+    expect(ids[4]).toBe(ids[5]);
+    expect(ids[2]).not.toBe(ids[0]);
+    expect(ids[4]).not.toBe(ids[0]);
+    expect(ids[4]).not.toBe(ids[2]);
+    expect(partOf(files, "word/numbering.xml")).toContain('w:start w:val="3"');
+  });
+
+  it("writes a Word-legal font name rather than the CSS font stack", async () => {
+    const result = await renderDocumentDocx("hi\n", {
+      title: "todo",
+      docPath: DOC_PATH,
+      settings: {
+        fontFamily: '"Segoe UI", "Microsoft YaHei", system-ui, sans-serif',
+        fontSize: 16,
+        lineHeight: 1.75,
+      },
+    });
+
+    const styles = partOf(unzipSync(result.bytes), "word/styles.xml");
+    expect(styles).toContain('w:ascii="Segoe UI"');
+    expect(styles).not.toContain("system-ui");
+    expect(styles).not.toContain("Microsoft YaHei");
+  });
+
   it("draws a table", async () => {
     const { xml } = await exportDocx("| a | b |\n| --- | --- |\n| 1 | 2 |\n");
 
