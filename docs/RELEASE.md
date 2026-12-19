@@ -19,7 +19,7 @@ pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ⚠️ 编译/链接已过；首次下载 NSIS 超时，未出安装包（HANDOFF §3.20）
+pnpm tauri build   ✅ 0 —— NSIS 13.22 MiB + MSI 13.76 MiB 已产出（未签名；HANDOFF §3.21）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -40,10 +40,10 @@ golden             21 个语料，6 个带 .expected.md
       一致；关掉开关后滚动行为复原（已进 §2 手测表）。
 - [x] **⑧ 拼写检查开关**（§2.13）—— `d8d9aa3`。验收仍欠真机：开关生效、刷新后保留；
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
-- [ ] **⑨ 打包安装**（§2.15）—— `pnpm tauri build`，NSIS + MSI。
-      **编译与链接已通过**：VS Build Tools 的 C++ 工作负载已装好，`cargo build --release` 与
-      `pnpm tauri build` 的 Rust 阶段都绿；bundle 阶段下载 NSIS 3.11 时 `timeout: global`，
-      安装包尚未产出。先重试，必要时按 HANDOFF §3.20 预置 NSIS / WiX 缓存。验收见 §4 的最后一项。
+- [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过，产出 NSIS
+      `NewMD_0.1.0_x64-setup.exe`（13.22 MiB）与 MSI `NewMD_0.1.0_x64_en-US.msi`（13.76 MiB）；
+      哈希与预置的缓存见 HANDOFF §3.21。**真机验收仍欠**（§2 最后一条）：干净机器上安装、启动、
+      打开文件、四种导出各走一遍、卸载干净。验收见 §4 的最后一项。
 
 ---
 
@@ -96,8 +96,8 @@ golden             21 个语料，6 个带 .expected.md
 - [ ] **发布渠道** —— GitHub Releases，还是只在本机分发。
 - [ ] **架构与运行时** —— x64 是默认；ARM64 要不要；WebView2 走系统自带还是 bootstrapper。
 - [ ] **安装包验收** —— 见 §2 最后一条；它同时是 ⑨ 的验收。
-- [ ] **构建环境** —— MSVC C++ 工具链已装好（2026-12-09），链接通过；剩下的是 Tauri 打包工具
-      （NSIS 3.11 / WiX 3.14）首次下载到 `%LOCALAPPDATA%\tauri`，见 HANDOFF §3.20。
+- [x] **构建环境** —— MSVC C++ 工具链与 Tauri 打包工具（NSIS 3.11 / WiX 3.14 /
+      `nsis_tauri_utils.dll`）都已就位；`pnpm tauri build` 于 2026-12-19 产出 NSIS + MSI，见 HANDOFF §3.21。
 
 ---
 
@@ -134,7 +134,7 @@ golden             21 个语料，6 个带 .expected.md
 
 三个真正的风险，按顺序：
 
-1. **`pnpm tauri build` 的环境还差最后一环**（⑨）—— MSVC 已装好、编译与链接通过；首次 bundle
-   下载 NSIS/WiX 时超时，安装包未产出。之后仍可能遇到打包问题（WebView2 运行时、NSIS/MSI、图标与权限）。
+1. **安装包还没在干净机器上装过**（⑨）—— `pnpm tauri build` 已通过并产出 NSIS + MSI；
+   但安装、启动、导出、卸载的真机验收（§2 最后一条）还没做，WebView2 运行时在干净机上仍可能要下载。
 2. **没有任何 E2E，所有 ✅ 都没经过人眼** —— 手测一轮大概率还能挖出东西，留出修复时间。
 3. **不签名就会被 SmartScreen 拦** —— 这是发行决策，早定早省事。
