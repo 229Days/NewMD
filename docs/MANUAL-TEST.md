@@ -17,8 +17,8 @@
 
 | 类型 | 文件（仓库相对路径）                                                             | 字节数     | SHA-256                                                            |
 | ---- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 13,867,194 | `D5B4B3827173CBC3EED69BB07EA435E3AA1151CF371D4EFDA12F2F0F7F45429E` |
-| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,422,016 | `B0E69CBF4A537733C57A7EC70B6BE0441F23122CA5CB86C8A07D08B380A8A5C2` |
+| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 13,907,681 | `ACEDC2EE95F095C40CFF692ADB6A88C7C016AF45A1496B65AC6908F4F33ADF06` |
+| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,381,056 | `2FAEFA0043E123B6367BD7A65D5365B15ADCA75CA9321C596742E85B1FFA3217` |
 
 两个包都**没有代码签名**。SmartScreen 的「Windows 已保护你的电脑」是预期：点「更多信息」→「仍要运行」。
 （这是发行决策，不是这一轮的缺陷；见 RELEASE §4。）
@@ -77,6 +77,8 @@ NewMD-Test\
   - 记录：实际安装目录、是否有桌面快捷方式、安装耗时。
 - [ ] **I-03 NSIS 首次启动 + 中文优先**：
   - 从开始菜单启动。预期窗口标题是 **一页如歌**（还没打开文件时只有这五个字），界面正常、无报错。
+  - 窗口左上角 / 任务栏 / 开始菜单里的图标应是新的**折页 + M↓**（墨蓝圆角底），不是旧的蓝圆白 M；
+    安装程序本身也是这个图标，不再是 Nullsoft 的默认图标。
   - 打开样张后标题应是 `一页如歌 — feature-tour.md`（有未保存修改时文件名前多一个 `•`）。
   - 点齿轮打开「设置」→「语言」选 `English`：界面变英文，**窗口标题应变 `Pagelira`**（有文档时
     `Pagelira — feature-tour.md`）；切回「中文」→ 变回「一页如歌」。
@@ -93,7 +95,7 @@ NewMD-Test\
   - 安装成功；应用列表、开始菜单里是「一页如歌 0.1.0」；默认装在 Program Files 下；
   - 记录实际安装目录、是否有桌面快捷方式。
 - [ ] **I-06 MSI 首次启动**：从开始菜单启动；重复 I-03 的标题检查（至少确认中文标题 `一页如歌`，打开样张后
-      `一页如歌 — feature-tour.md`；英文标题可只抽测一次）。
+      `一页如歌 — feature-tour.md`；英文标题可只抽测一次）。图标也应是新的折页 + M↓。
 - [ ] **I-07 MSI 卸载干净**：从应用列表卸载；预期 MSI 项消失、开始菜单 / 安装目录 / 快捷方式清掉；
       **记录** `%APPDATA%\com.pagelira.editor` / `%LOCALAPPDATA%\com.pagelira.editor` 是否还在（MSI 不保证清
       app data；这不是本轮必须判 FAIL 的点，但请如实记录）。
