@@ -254,6 +254,13 @@ print` 里撤掉正文的屏幕边距（页边就是边距）、让标题跟着�
 > - 仍然只能到**手测清单**上验收的：A4 分页在中文段落上的样子、系统字体栈、读者在对话框里选
 >   「Microsoft Print to PDF」。jsdom 里没有打印机，也没有分页。
 
+> **真机修正（2026-12-20，HANDOFF §3.24）**：WebView2 里 `iframe.contentWindow.print()` 是空操作
+> （只开对话框的是顶层 `window.print()`）。桌面端改走 `PlatformAdapter.printHtml` → Rust
+> `print_html`：导出 HTML 在 `127.0.0.1` 的一次性 loopback 上给一个短命的顶层打印窗口，窗口自己
+> `window.print()`；`afterprint` 回 `/afterprint` 让主线程关窗。浏览器端仍是上面这条
+> `printHtml(iframe)`。代价多了一条 Rust 命令与一个临时顶层窗口；HTML 仍是同一份。真机上 WebView2
+> 出现的是自己的「打印」预览（Microsoft Print to PDF 在其中），不是 Windows 通用打印对话框。
+
 ### 2.10 DOCX：图走 PNG，公式走源码
 
 用 `docx` 库手写 mdast → OOXML 映射：
