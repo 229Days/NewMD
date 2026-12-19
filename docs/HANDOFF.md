@@ -904,6 +904,9 @@ NSIS 的文件版本是 NewMD 0.1.0；MSI 能由 Windows Installer 打开（`Pro
 随语言切换（ui 75 → 76 条）。**没改**内部包名 `@newmd/*`、CSS 变量与 `data-newmd-*`、Cargo 包 / 二进制
 `newmd`、`newmd.json` —— 用户看不到，一次全改风险大；要改另开一片。
 
+真机测试照 [MANUAL-TEST.md](MANUAL-TEST.md) 走：P0 是 ⑨ 的验收（装、启动、四种导出、卸载），
+P1 是 RELEASE §2 的其余手测，P2 是扩展回归；里面有可复制的样张和 FAIL 记录模板。
+
 **中文 productName 的坑**：NSIS 照常出包；MSI 第一次在 `light.exe` 失败（退出码 311）：
 `LGHT0311 ... not available in the specified database code page '1252'`。原因是 Tauri 的 WiX 默认
 `language: en-US` 用 1252。把 `bundle.windows.wix.language` 设为 `zh-CN`（Tauri 的 languages.json →
