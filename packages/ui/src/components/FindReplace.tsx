@@ -82,9 +82,17 @@ export function FindReplace({ surfaceRef }: { surfaceRef: RefObject<MarkdownSurf
       return;
     }
     if (event.key !== "Enter") return;
-    event.preventDefault();
-    if (event.currentTarget === findRef.current) seek(event.shiftKey ? "backward" : "forward");
-    else onReplace();
+    // `currentTarget` is always the wrapper this handler is on. The focused
+    // field is the event target: Enter in the find box seeks; Enter in the
+    // replacement box replaces. Letting any other Enter bubble through would
+    // turn a search into a replace with an empty replacement (B-01).
+    if (event.target === findRef.current) {
+      event.preventDefault();
+      seek(event.shiftKey ? "backward" : "forward");
+    } else if (event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+      onReplace();
+    }
   }
 
   return (

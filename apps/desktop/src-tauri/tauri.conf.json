@@ -38,7 +38,11 @@
       "nsis": {
         "languages": ["SimpChinese", "English"],
         "installerIcon": "icons/icon.ico",
-        "uninstallerIcon": "icons/icon.ico"
+        "uninstallerIcon": "icons/icon.ico",
+        "template": "installer/installer.nsi",
+        "sidebarImage": "installer/sidebar.bmp",
+        "headerImage": "installer/header.bmp",
+        "uninstallerHeaderImage": "installer/header.bmp"
       },
       "wix": {
         "language": "zh-CN"

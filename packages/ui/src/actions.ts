@@ -6,6 +6,7 @@
 import {
   type FileEntry,
   type HeadingTarget,
+  type ResolvedTheme,
   type RenameRefusal,
   checkRename,
   flushAutosave,
@@ -223,14 +224,19 @@ function exportBaseName(fileName: string): string {
 /**
  * The page both export destinations are built from (ADR-0005 §2.6, §2.9).
  *
- * One renderer, because HTML and PDF are one output reached two ways: written
- * to disk by the app, or handed to the platform's printer. Keeping the options
- * here means the two cannot drift into different pages — a difference a reader
- * would only discover by printing and comparing.
+ * One renderer, because HTML and PDF are one document reached two ways: written
+ * to disk by the app, or handed to the platform's printer. The theme can be
+ * overridden by the caller because paper is white even when the editor is
+ * dark; everything else is shared so the two cannot drift apart.
  */
-function exportPage(content: string, base: string, docPath: string | null) {
+function exportPage(
+  content: string,
+  base: string,
+  docPath: string | null,
+  theme: ResolvedTheme = useUi.getState().theme,
+) {
   return renderDocumentHtml(content, {
-    theme: useUi.getState().theme,
+    theme,
     title: base,
     settings: useSettings.getState().settings,
     // Absent for a document that has never been saved, which is a reason the
@@ -292,12 +298,13 @@ export async function handleExportHtml(): Promise<void> {
 /**
  * Print the document (ADR-0005 §2.9).
  *
- * The PDF backend is the HTML one plus the system's print dialog, so the page
- * built here is the same page `handleExportHtml` writes — one renderer, two
- * destinations. The difference is what the app does *not* do: no save dialog,
- * no file. The PDF exists only if the reader chooses "Print to PDF" in the
- * dialog the platform opens, which is the trade §2.9 made for needing no Rust
- * command and no font embedding.
+ * The PDF backend is the HTML one plus the print dialog, with one deliberate
+ * difference: the page is always light. WebView2's print preview leaves a
+ * dark theme's background off the paper while keeping its pale text, so a dark
+ * editor produced unreadable white-on-white PDFs (blind test B-02). The saved
+ * HTML still follows the editor's theme; only printing is pinned to paper.
+ * What the app does *not* do: no save dialog, no file. The PDF exists only if
+ * the reader chooses "Print to PDF" in the dialog the platform opens.
  *
  * There is no success toast because there is no success to report: the dialog
  * returns whether or not anything was printed. A failed print does reach the
@@ -312,7 +319,7 @@ export async function handleExportPdf(): Promise<void> {
   const { content, path: docPath, fileName } = doc;
 
   await report("actions.exportPdf", async () => {
-    const { html } = await exportPage(content, exportBaseName(fileName), docPath);
+    const { html } = await exportPage(content, exportBaseName(fileName), docPath, "light");
     // A plain browser prints the hidden frame; the desktop shell replaces this
     // with a top-level print window because WebView2 ignores iframe.print().
     const platformPrint = getPlatform().printHtml;

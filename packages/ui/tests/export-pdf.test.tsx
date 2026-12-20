@@ -157,6 +157,19 @@ describe("exporting the document as PDF", () => {
     expect(printedPage(printed).body.textContent).toContain("Draft");
   });
 
+  it("prints a light page even when the editor is in dark mode", async () => {
+    useUi.setState({ theme: "dark" });
+    const printed = recordPrints();
+
+    await act(async () => {
+      await handleExportPdf();
+    });
+
+    const page = printedPage(printed);
+    expect(page.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(page.body.textContent).toContain("Buy milk.");
+  });
+
   it("says so when the print dialog cannot open", async () => {
     const printed = recordPrints({ throws: true });
 

@@ -128,6 +128,16 @@ describe("exporting the document as HTML", () => {
     expect(useUi.getState().toast?.kind).toBe("success");
   });
 
+  it("keeps the editor's dark theme in the saved HTML; only PDF is pinned to paper", async () => {
+    useUi.setState({ theme: "dark" });
+
+    await act(async () => {
+      await handleExportHtml();
+    });
+
+    expect(exportedPage().documentElement.getAttribute("data-theme")).toBe("dark");
+  });
+
   it("carries the pictures the document points at", async () => {
     await act(async () => {
       await handleExportHtml();
