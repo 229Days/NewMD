@@ -23,6 +23,8 @@ Built with **Tauri 2** + **React 19** + **TypeScript**. The editor core is plain
 - Multiple tabs with dirty-state indicators
 - Autosave (800 ms debounce, plus on blur) and recovery of unsaved work after a crash
 - Session restore: open tabs, the active tab, and unsaved content come back after a restart
+- Optional Markdown file association in the Windows installer (on by default for a new install;
+  an existing Windows default stays the user's choice)
 
 **Appearance and control**
 

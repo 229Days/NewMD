@@ -14,12 +14,12 @@
 每片合入前都要能复现这一行（命令见 HANDOFF §7）：
 
 ```
-pnpm test          core 473 / 41 文件，ui 83 / 13，export 56 / 4
+pnpm test          core 474 / 42 文件，ui 83 / 13，export 56 / 4
 pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.34 MiB + MSI 13.82 MiB 已产出（未签名；HANDOFF §3.25）
+pnpm tauri build   ✅ 0 —— NSIS 13.34 MiB + MSI 13.83 MiB 已产出（未签名；HANDOFF §3.26）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -40,9 +40,9 @@ golden             21 个语料，6 个带 .expected.md
       一致；关掉开关后滚动行为复原（已进 §2 手测表）。
 - [x] **⑧ 拼写检查开关**（§2.13）—— `d8d9aa3`。验收仍欠真机：开关生效、刷新后保留；
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
-- [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-20 修完盲测后
-      重打包，产出 NSIS `一页如歌_0.1.0_x64-setup.exe`（13.34 MiB）与 MSI
-      `一页如歌_0.1.0_x64_zh-CN.msi`（13.82 MiB）；哈希、缓存与修复见 HANDOFF §3.25 / §3.21。
+- [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-20 修完盲测并
+      补文件关联 / 中文未命名后重打包，产出 NSIS `一页如歌_0.1.0_x64-setup.exe`（13.34 MiB）与
+      MSI `一页如歌_0.1.0_x64_zh-CN.msi`（13.83 MiB）；哈希、缓存与修复见 HANDOFF §3.26 / §3.21。
       **真机验收仍欠**（§2 最后一条）：干净机器上安装、启动、打开文件、四种导出各走一遍、卸载干净。
       验收见 §4 的最后一项。
 
@@ -75,6 +75,8 @@ golden             21 个语料，6 个带 .expected.md
 - [ ] **专注 / 打字机（⑦ 之后）**：长文档里的滚动跟随。
 - [ ] **拼写检查（⑧ 之后）**：英文误拼有红线，关掉后消失。
 - [ ] **安装包**：干净机器上装好、启动、打开文件、四种导出各走一遍、卸载干净。
+- [ ] **Markdown 文件关联**：新装时「文件关联」页默认勾选；`.md` / `.markdown` 出现在打开方式里；
+      Windows 已有其他默认时，在「设置 → 默认应用」里确认一次。
 
 ---
 
