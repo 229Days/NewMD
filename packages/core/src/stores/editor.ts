@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { t } from "../i18n";
 import { getPlatform } from "../platform";
 import { pathAfterMove } from "../platform/path";
 import type { JsonValue } from "../platform/types";
@@ -16,11 +17,20 @@ const RECENT_KEY = "recent";
 
 let untitledSeq = 0;
 
+/** `Untitled` in English; the reader's own word for it in the active UI language. */
+function untitledLabel(): string {
+  const label = t("common.untitled");
+  // Core tests may call newDocument() before i18n is initialized; `t` then
+  // returns the key itself. Keep the historical English fallback in that case.
+  return label === "common.untitled" ? "Untitled" : label;
+}
+
 function makeUntitled(): OpenDocument {
   untitledSeq += 1;
+  const label = untitledLabel();
   return {
     path: null,
-    fileName: untitledSeq === 1 ? "Untitled.md" : `Untitled-${untitledSeq}.md`,
+    fileName: untitledSeq === 1 ? `${label}.md` : `${label}-${untitledSeq}.md`,
     content: "",
     savedContent: "",
     // New files are written with LF; the setting lands in M4.

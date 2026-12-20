@@ -34,6 +34,15 @@
     "category": "Productivity",
     "shortDescription": "A Typora-like Markdown editor",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "fileAssociations": [
+      {
+        "ext": ["md", "markdown"],
+        "name": "Pagelira.Markdown",
+        "description": "一页如歌 Markdown 文档",
+        "role": "Editor",
+        "mimeType": "text/markdown"
+      }
+    ],
     "windows": {
       "nsis": {
         "languages": ["SimpChinese", "English"],

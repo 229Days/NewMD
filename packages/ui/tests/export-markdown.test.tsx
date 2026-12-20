@@ -142,7 +142,7 @@ describe("exporting the document as Markdown", () => {
       await handleExportMarkdown();
     });
 
-    expect(asked[0]!.defaultName).toBe("Untitled.zip");
+    expect(asked[0]!.defaultName).toBe("未命名.zip");
     expect(writtenArchive().length).toBeGreaterThan(0);
   });
 

@@ -395,6 +395,35 @@ FunctionEnd
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_DIRECTORY
 
+; 5.5 Markdown file association option
+Var FileAssocCheckbox
+Var FileAssocCheckState
+Page custom PageFileAssociation PageLeaveFileAssociation
+
+Function PageFileAssociation
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "$(fileAssocTitle)" "$(fileAssocSubtitle)"
+  ${NSD_CreateLabel} 0 0 100% 34u "$(fileAssocLabel)"
+  Pop $0
+  ${NSD_CreateCheckbox} 0 42u 100% 14u "$(fileAssocCheckbox)"
+  Pop $FileAssocCheckbox
+  ${If} $FileAssocCheckState = 1
+    ${NSD_Check} $FileAssocCheckbox
+  ${EndIf}
+  nsDialogs::Show
+FunctionEnd
+
+Function PageLeaveFileAssociation
+  ${NSD_GetState} $FileAssocCheckbox $FileAssocCheckState
+FunctionEnd
+
 ; 6. Start menu shortcut page
 Var AppStartMenuFolder
 !if "${STARTMENUFOLDER}" != ""
@@ -483,6 +512,20 @@ FunctionEnd
   !include "{{this}}"
 {{/each}}
 
+; The Markdown file-association page's copy (both bundled languages).
+LangString fileAssocTitle ${LANG_SIMPCHINESE} "文件关联"
+LangString fileAssocSubtitle ${LANG_SIMPCHINESE} "选择 Markdown 文件的打开方式"
+LangString fileAssocLabel ${LANG_SIMPCHINESE} "勾选后，一页如歌会注册为 .md 和 .markdown 文件的打开方式，并设为当前用户的默认程序。$\r$\n若 Windows 已另有默认程序，系统会保留你的选择，可在「设置 → 应用 → 默认应用」中更改。"
+LangString fileAssocCheckbox ${LANG_SIMPCHINESE} "用一页如歌打开 .md / .markdown 文件"
+LangString fileAssocOpenWith ${LANG_SIMPCHINESE} "用一页如歌打开"
+LangString fileAssocDescription ${LANG_SIMPCHINESE} "一页如歌 — Markdown 编辑器"
+LangString fileAssocTitle ${LANG_ENGLISH} "File association"
+LangString fileAssocSubtitle ${LANG_ENGLISH} "Choose how Markdown files open"
+LangString fileAssocLabel ${LANG_ENGLISH} "Associate .md and .markdown files with Pagelira and make it the default for this user.$\r$\nIf Windows already has another default, your choice is kept; change it in Settings → Apps → Default apps."
+LangString fileAssocCheckbox ${LANG_ENGLISH} "Open .md / .markdown files with Pagelira"
+LangString fileAssocOpenWith ${LANG_ENGLISH} "Open with Pagelira"
+LangString fileAssocDescription ${LANG_ENGLISH} "Pagelira — Markdown editor"
+
 Function .onInit
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
@@ -504,6 +547,16 @@ Function .onInit
   !endif
 
   !insertmacro SetContext
+
+  ; Default to registering Markdown associations. Remember an explicit "no"
+  ; from a previous install (the page stores it), but treat a fresh install and
+  ; builds that predate the option as yes.
+  ReadRegStr $R9 SHCTX "${MANUPRODUCTKEY}" "FileAssociation"
+  ${If} $R9 == "0"
+    StrCpy $FileAssocCheckState 0
+  ${Else}
+    StrCpy $FileAssocCheckState 1
+  ${EndIf}
 
   ${If} $INSTDIR == "${PLACEHOLDER_INSTALL_DIR}"
     ; Set default install location
@@ -670,11 +723,51 @@ Section Install
   {{/each}}
 
   ; Create file associations
+  ${If} $FileAssocCheckState = 1
   {{#each file_associations as |association| ~}}
     {{#each association.ext as |ext| ~}}
-       !insertmacro APP_ASSOCIATE "{{ext}}" "{{or association.name ext}}" "{{association-description association.description ext}}" "$INSTDIR\${MAINBINARYNAME}.exe,0" "Open with ${PRODUCTNAME}" "$INSTDIR\${MAINBINARYNAME}.exe $\"%1$\""
+       !insertmacro APP_ASSOCIATE "{{ext}}" "{{or association.name ext}}" "{{association-description association.description ext}}" "$INSTDIR\${MAINBINARYNAME}.exe,0" "$(fileAssocOpenWith)" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+       WriteRegStr SHCTX "Software\Classes\.{{ext}}\OpenWithProgids" "{{or association.name ext}}" ""
+       WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".{{ext}}" ""
+       WriteRegStr SHCTX "Software\${MANUFACTURER}\Capabilities\FileAssociations" ".{{ext}}" "{{or association.name ext}}"
     {{/each}}
   {{/each}}
+  ; Give the entry our application name (not just the file-type description)
+  ; and advertise it in Windows Settings → Default apps as well as Open with.
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe" "FriendlyAppName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\shell\open" "FriendlyAppName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+  WriteRegStr SHCTX "Software\${MANUFACTURER}\Capabilities" "ApplicationName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\${MANUFACTURER}\Capabilities" "ApplicationDescription" "$(fileAssocDescription)"
+  WriteRegStr SHCTX "Software\${MANUFACTURER}\Capabilities" "ApplicationIcon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr SHCTX "Software\RegisteredApplications" "Pagelira" "Software\${MANUFACTURER}\Capabilities"
+  !insertmacro UPDATEFILEASSOC
+  ${Else}
+  ; Reinstalling with the box unticked must undo an earlier association without
+  ; touching a default that belongs to another program.
+  {{#each file_associations as |association| ~}}
+    {{#each association.ext as |ext| ~}}
+       ReadRegStr $R8 SHCTX "Software\Classes\.{{ext}}" ""
+       ${If} $R8 == "{{or association.name ext}}"
+         !insertmacro APP_UNASSOCIATE "{{ext}}" "{{or association.name ext}}"
+       ${EndIf}
+       DeleteRegValue SHCTX "Software\Classes\.{{ext}}" "{{or association.name ext}}_backup"
+       DeleteRegValue SHCTX "Software\Classes\.{{ext}}\OpenWithProgids" "{{or association.name ext}}"
+       ReadRegStr $R9 HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.{{ext}}\UserChoice" "ProgId"
+       ${If} $R9 == "{{or association.name ext}}"
+       ${OrIf} $R9 == "Applications\${MAINBINARYNAME}.exe"
+         DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.{{ext}}\UserChoice"
+         DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.{{ext}}\UserChoiceLatest"
+       ${EndIf}
+    {{/each}}
+  {{/each}}
+  DeleteRegKey SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe"
+  DeleteRegKey SHCTX "Software\${MANUFACTURER}\Capabilities"
+  DeleteRegValue SHCTX "Software\RegisteredApplications" "Pagelira"
+  !insertmacro UPDATEFILEASSOC
+  ${EndIf}
+  WriteRegStr SHCTX "${MANUPRODUCTKEY}" "FileAssociation" "$FileAssocCheckState"
 
   ; Register deep links
   {{#each deep_link_protocols as |protocol| ~}}
@@ -804,12 +897,35 @@ Section Uninstall
     Delete "$INSTDIR\\{{this}}"
   {{/each}}
 
-  ; Delete app associations
+  ; Delete app associations only when this installation added them.
+  ReadRegStr $R8 SHCTX "${MANUPRODUCTKEY}" "FileAssociation"
+  ${If} $R8 != "0"
   {{#each file_associations as |association| ~}}
     {{#each association.ext as |ext| ~}}
       !insertmacro APP_UNASSOCIATE "{{ext}}" "{{or association.name ext}}"
+      ; After a reinstall APP_ASSOCIATE has backed up our own ProgID; do not
+      ; leave that dangling default behind after the ProgID is deleted.
+      ReadRegStr $R9 SHCTX "Software\Classes\.{{ext}}" ""
+      ${If} $R9 == "{{or association.name ext}}"
+        DeleteRegValue SHCTX "Software\Classes\.{{ext}}" ""
+      ${EndIf}
+      DeleteRegValue SHCTX "Software\Classes\.{{ext}}" "{{or association.name ext}}_backup"
+      DeleteRegValue SHCTX "Software\Classes\.{{ext}}\OpenWithProgids" "{{or association.name ext}}"
+      ; If the reader had chosen us in Windows Settings, forget that choice
+      ; too so Explorer asks again rather than keeping a deleted ProgID.
+      ReadRegStr $R9 HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.{{ext}}\UserChoice" "ProgId"
+      ${If} $R9 == "{{or association.name ext}}"
+      ${OrIf} $R9 == "Applications\${MAINBINARYNAME}.exe"
+        DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.{{ext}}\UserChoice"
+        DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.{{ext}}\UserChoiceLatest"
+      ${EndIf}
     {{/each}}
   {{/each}}
+  DeleteRegKey SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe"
+  DeleteRegKey SHCTX "Software\${MANUFACTURER}\Capabilities"
+  DeleteRegValue SHCTX "Software\RegisteredApplications" "Pagelira"
+  !insertmacro UPDATEFILEASSOC
+  ${EndIf}
 
   ; Delete deep links
   {{#each deep_link_protocols as |protocol| ~}}
@@ -875,8 +991,8 @@ Section Uninstall
   ${EndIf}
 
   ; Delete app data if the checkbox is selected, or if this is a passive
-  ; uninstall (Windows Settings), where the confirm page — and its checkbox —
-  ; never ran. Never delete during an update.
+  ; uninstall (/P), where the confirm page — and its checkbox — never ran.
+  ; Never delete during an update.
   ${If} $DeleteAppDataCheckboxState = 1
   ${OrIf} $PassiveMode = 1
   ${AndIf} $UpdateMode <> 1

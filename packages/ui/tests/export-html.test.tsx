@@ -174,8 +174,8 @@ describe("exporting the document as HTML", () => {
       await handleExportHtml();
     });
 
-    expect(asked[0]!.defaultName).toBe("Untitled.html");
-    expect(exportedPage().title).toBe("Untitled");
+    expect(asked[0]!.defaultName).toBe("未命名.html");
+    expect(exportedPage().title).toBe("未命名");
     expect(exportedPage().body.textContent).toContain("Draft");
   });
 

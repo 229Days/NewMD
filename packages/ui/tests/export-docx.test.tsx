@@ -131,7 +131,7 @@ describe("exporting the document as DOCX", () => {
       await handleExportDocx();
     });
 
-    expect(asked[0]!.defaultName).toBe("Untitled.docx");
+    expect(asked[0]!.defaultName).toBe("未命名.docx");
     expect(writtenDocument().length).toBeGreaterThan(0);
   });
 

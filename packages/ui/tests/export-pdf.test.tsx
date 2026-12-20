@@ -153,7 +153,7 @@ describe("exporting the document as PDF", () => {
       await handleExportPdf();
     });
 
-    expect(printedPage(printed).title).toBe("Untitled");
+    expect(printedPage(printed).title).toBe("未命名");
     expect(printedPage(printed).body.textContent).toContain("Draft");
   });
 
