@@ -38,6 +38,23 @@ export interface WriteResult {
 
 export type PlatformKind = "tauri" | "browser";
 
+/** A signed update announced by the desktop updater endpoint. */
+export interface UpdateInfo {
+  /** Version announced by the manifest. */
+  version: string;
+  /** Version of the running app. */
+  currentVersion: string;
+  /** RFC 3339 date from the manifest, when supplied. */
+  date?: string;
+  /** Release notes from the manifest, when supplied. */
+  notes?: string;
+}
+
+/** What the desktop updater has got to so far. */
+export type UpdateProgress =
+  | { stage: "downloading"; downloadedBytes: number; totalBytes: number | null }
+  | { stage: "installing" };
+
 /**
  * Values handed to the platform store. The store owns serialisation to JSON
  * on disk — callers pass structured values, never pre-stringified text.
@@ -100,6 +117,19 @@ export interface PlatformAdapter {
    * to open a top-level window for this: WebView2 ignores an iframe's print().
    */
   printHtml?(html: string): Promise<void>;
+
+  // ---- in-app updates (desktop only) ----
+  /**
+   * Check the configured release endpoint for a newer signed version.
+   * Null means there is nothing newer. The returned handle is kept by the
+   * adapter for the following installUpdate() call.
+   */
+  checkForUpdates?(): Promise<UpdateInfo | null>;
+  /**
+   * Download and install the update found by the last checkForUpdates().
+   * On Windows the installer exits and relaunches the app.
+   */
+  installUpdate?(onProgress: (progress: UpdateProgress) => void): Promise<void>;
 
   // ---- app-scoped persistence (settings, recent list, crash buffers) ----
   /** Stored JSON value, or null when the key has never been written. */

@@ -2,9 +2,11 @@ import {
   HOTKEY_ACTIONS,
   chordOfEvent,
   formatChord,
+  getPlatform,
   isFunctionKey,
   useSettings,
   useUi,
+  type UpdateInfo,
   type Locale,
   type ThemePreference,
 } from "@newmd/core";
@@ -268,6 +270,8 @@ export function SettingsPopover() {
         />
       </div>
 
+      <UpdateSection />
+
       <SectionHeading>{t("hotkeys.title")}</SectionHeading>
       <ul>
         {HOTKEY_ACTIONS.map((action) => {
@@ -329,6 +333,139 @@ export function SettingsPopover() {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+type UpdateState =
+  | { phase: "idle" }
+  | { phase: "checking" }
+  | { phase: "up-to-date" }
+  | { phase: "available"; info: UpdateInfo }
+  | { phase: "downloading"; info: UpdateInfo; downloadedBytes: number; totalBytes: number | null }
+  | { phase: "installing"; info: UpdateInfo }
+  | { phase: "failed"; message: string };
+
+function updateErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function updatePercent(downloadedBytes: number, totalBytes: number | null): number | null {
+  if (totalBytes === null || totalBytes <= 0) return null;
+  return Math.min(100, Math.round((downloadedBytes / totalBytes) * 100));
+}
+
+/**
+ * A manual check-and-install surface for the desktop updater. The browser
+ * adapter has no update methods, so the section stays out of the panel there.
+ */
+function UpdateSection() {
+  const t = useT();
+  const [state, setState] = useState<UpdateState>({ phase: "idle" });
+  const platform = getPlatform();
+  const checkForUpdates = platform.checkForUpdates?.bind(platform);
+  const installUpdate = platform.installUpdate?.bind(platform);
+
+  if (checkForUpdates === undefined || installUpdate === undefined) return null;
+
+  const busy =
+    state.phase === "checking" || state.phase === "downloading" || state.phase === "installing";
+  const info =
+    state.phase === "available" || state.phase === "downloading" || state.phase === "installing"
+      ? state.info
+      : null;
+
+  const check = async (): Promise<void> => {
+    setState({ phase: "checking" });
+    try {
+      const found = await checkForUpdates();
+      setState(found === null ? { phase: "up-to-date" } : { phase: "available", info: found });
+    } catch (error: unknown) {
+      setState({ phase: "failed", message: updateErrorMessage(error) });
+    }
+  };
+
+  const install = async (available: UpdateInfo): Promise<void> => {
+    setState({
+      phase: "downloading",
+      info: available,
+      downloadedBytes: 0,
+      totalBytes: null,
+    });
+    try {
+      await installUpdate((progress) => {
+        if (progress.stage === "installing") {
+          setState({ phase: "installing", info: available });
+        } else {
+          setState({
+            phase: "downloading",
+            info: available,
+            downloadedBytes: progress.downloadedBytes,
+            totalBytes: progress.totalBytes,
+          });
+        }
+      });
+      setState({ phase: "installing", info: available });
+    } catch (error: unknown) {
+      setState({ phase: "failed", message: updateErrorMessage(error) });
+    }
+  };
+
+  let status: string | null = null;
+  if (state.phase === "checking") status = t("updates.checking");
+  if (state.phase === "up-to-date") status = t("updates.upToDate");
+  if (state.phase === "available") {
+    status = t("updates.available", { version: state.info.version });
+  }
+  if (state.phase === "downloading") {
+    const percent = updatePercent(state.downloadedBytes, state.totalBytes);
+    status =
+      percent === null
+        ? t("updates.downloadingUnknown", { version: state.info.version })
+        : t("updates.downloading", { version: state.info.version, percent });
+  }
+  if (state.phase === "installing") {
+    status = t("updates.installing", { version: state.info.version });
+  }
+  if (state.phase === "failed") status = t("updates.failed", { message: state.message });
+
+  const primaryClass =
+    "cursor-pointer rounded-[var(--radius-sm)] bg-[var(--accent)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--accent-fg)] disabled:cursor-default disabled:opacity-50";
+
+  return (
+    <div>
+      <SectionHeading>{t("updates.title")}</SectionHeading>
+      <p className="mb-2 text-[11px] leading-snug text-[var(--fg-subtle)]">{t("updates.hint")}</p>
+      {status !== null ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className={
+            state.phase === "failed"
+              ? "mb-2 break-words text-[12px] text-[var(--danger)]"
+              : "mb-2 text-[12px] text-[var(--fg-muted)]"
+          }
+        >
+          {status}
+        </p>
+      ) : null}
+      {info?.notes !== undefined && info.notes !== "" && state.phase === "available" ? (
+        <p className="mb-2 whitespace-pre-line text-[11px] leading-snug text-[var(--fg-muted)]">
+          <span className="font-medium">{t("updates.notes")}</span>
+          {"\n"}
+          {info.notes}
+        </p>
+      ) : null}
+      {state.phase === "available" ? (
+        <button type="button" onClick={() => void install(state.info)} className={primaryClass}>
+          {t("updates.install")}
+        </button>
+      ) : null}
+      {!busy && state.phase !== "available" ? (
+        <button type="button" onClick={() => void check()} className={primaryClass}>
+          {t("updates.check")}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -187,5 +187,19 @@
     "html": "HTML page",
     "markdown": "Markdown archive",
     "pdf": "PDF document"
+  },
+  "updates": {
+    "available": "Version {{version}} is available.",
+    "check": "Check for updates",
+    "checking": "Checking for updates…",
+    "downloading": "Downloading version {{version}}: {{percent}}%",
+    "downloadingUnknown": "Downloading version {{version}}…",
+    "failed": "Update failed: {{message}}",
+    "hint": "Checks GitHub Releases and verifies the update signature before installing.",
+    "install": "Download and install",
+    "installing": "Installing version {{version}}. Pagelira will restart.",
+    "notes": "Release notes",
+    "title": "Updates",
+    "upToDate": "You're up to date."
   }
 }

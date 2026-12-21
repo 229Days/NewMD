@@ -42,6 +42,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis", "msi"],
     "category": "Productivity",
     "shortDescription": "A Typora-like Markdown editor",
@@ -73,6 +74,16 @@
       "wix": {
         "language": "zh-CN",
         "template": "installer/main.wxs"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI4Q0U4OEEyQzdBQzMxMzUKUldRMU1hekhvb2pPS0RFSmYydGIzQWlrZElRcHR1ZUQzcHFzUmx5TU1QRmJqR2VjU0lhS2J5R1AK",
+      "endpoints": ["https://github.com/229Days/NewMD/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

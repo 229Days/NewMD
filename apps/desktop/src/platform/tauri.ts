@@ -9,18 +9,21 @@ import {
   pathFileName,
   pathJoin,
   pathParent,
+  PlatformError,
   t,
   type FileEntry,
   type FileFilter,
   type JsonValue,
   type PlatformAdapter,
   type TextFile,
+  type UpdateInfo,
   type WriteResult,
 } from "@newmd/core";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Store } from "@tauri-apps/plugin-store";
+import { check, type Update } from "@tauri-apps/plugin-updater";
 
 function extensionsOf(filters?: FileFilter[]): string[] {
   if (!filters?.length) return ["md", "markdown"];
@@ -64,6 +67,15 @@ function store(): Promise<Store> {
   storePromise ??= Store.load(STORE_FILE, { autoSave: false });
   return storePromise;
 }
+
+const UPDATE_CHECK_TIMEOUT_MS = 15_000;
+
+/**
+ * The last answer from checkForUpdates(). The updater's Update is a Rust
+ * resource handle rather than plain data, so it stays in this host-only module
+ * while the UI receives just metadata to display.
+ */
+let pendingUpdate: Update | null = null;
 
 export function createTauriAdapter(): PlatformAdapter {
   return {
@@ -119,6 +131,49 @@ export function createTauriAdapter(): PlatformAdapter {
     onOpenFiles: (listener) => listen<string[]>("open-files", (event) => listener(event.payload)),
 
     printHtml: (html) => invoke<void>("print_html", { html }),
+
+    checkForUpdates: async (): Promise<UpdateInfo | null> => {
+      const previous = pendingUpdate;
+      pendingUpdate = null;
+      await previous?.close().catch(() => undefined);
+
+      const found = await check({ timeout: UPDATE_CHECK_TIMEOUT_MS });
+      if (found === null) return null;
+      pendingUpdate = found;
+      return {
+        version: found.version,
+        currentVersion: found.currentVersion,
+        date: found.date,
+        notes: found.body,
+      };
+    },
+
+    installUpdate: async (onProgress) => {
+      const update = pendingUpdate;
+      if (update === null) {
+        throw new PlatformError("No update is pending; check for updates first.");
+      }
+      let downloadedBytes = 0;
+      let totalBytes: number | null = null;
+      await update.downloadAndInstall(
+        (event) => {
+          if (event.event === "Started") {
+            totalBytes = event.data.contentLength ?? null;
+            onProgress({ stage: "downloading", downloadedBytes, totalBytes });
+          } else if (event.event === "Progress") {
+            downloadedBytes += event.data.chunkLength;
+            onProgress({ stage: "downloading", downloadedBytes, totalBytes });
+          } else {
+            onProgress({ stage: "installing" });
+          }
+        },
+        { restartAfterInstall: true },
+      );
+      // Windows exits inside the install call and relaunches through NSIS.
+      // On return (another platform in the future), installation has begun.
+      pendingUpdate = null;
+      onProgress({ stage: "installing" });
+    },
 
     readAppData: async (key) => {
       const value = await store().then((s) => s.get(key));

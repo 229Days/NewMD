@@ -6,6 +6,11 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+release/
+
+# updater signing material must never be committed
+*.key
+*.key.password
 
 # rust / tauri
 target/

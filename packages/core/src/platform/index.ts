@@ -5,6 +5,8 @@ export type {
   PlatformAdapter,
   PlatformKind,
   TextFile,
+  UpdateInfo,
+  UpdateProgress,
   WriteResult,
 } from "./types";
 export { PlatformError } from "./types";

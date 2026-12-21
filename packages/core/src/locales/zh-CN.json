@@ -187,5 +187,19 @@
     "html": "HTML 网页",
     "markdown": "Markdown 压缩包",
     "pdf": "PDF 文档"
+  },
+  "updates": {
+    "available": "有新版本 {{version}} 可用。",
+    "check": "检查更新",
+    "checking": "正在检查更新…",
+    "downloading": "正在下载版本 {{version}}：{{percent}}%",
+    "downloadingUnknown": "正在下载版本 {{version}}…",
+    "failed": "更新失败：{{message}}",
+    "hint": "从 GitHub Releases 检查更新，验证签名后再安装。",
+    "install": "下载并安装",
+    "installing": "正在安装版本 {{version}}，一页如歌会重新启动。",
+    "notes": "更新说明",
+    "title": "更新",
+    "upToDate": "已经是最新版本。"
   }
 }
