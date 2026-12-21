@@ -29,6 +29,7 @@ _一页如歌 with `feature-tour.md` open on a clean Windows 11 machine._
 - Session restore: open tabs, the active tab, and unsaved content come back after a restart
 - Optional Markdown file association in the Windows installer (on by default for a new install;
   an existing Windows default stays the user's choice), with a dedicated page-and-M↓ document icon
+- Built-in update check in Settings, with signed downloads from GitHub Releases and automatic restart
 
 **Appearance and control**
 
@@ -56,7 +57,7 @@ _一页如歌 with `feature-tour.md` open on a clean Windows 11 machine._
 
 - Node.js 20 or newer (developed on 24)
 - [pnpm](https://pnpm.io) 10
-- Desktop app only: a Rust toolchain, and WebView2 (preinstalled on Windows 11)
+- Desktop app only: Rust 1.90 or newer, and WebView2 (preinstalled on Windows 11)
 
 ### Browser mode — the quickest way to look at it
 
@@ -124,6 +125,7 @@ completed Chinese-IME manual pass, which is still on the release checklist in [R
 - [ADR-0001 — overall architecture](docs/adr/0001-typora-like-markdown-editor.md) (Chinese): why Tauri over Electron, why Milkdown, what is in and out of v1.0, and the milestone boundaries.
 - [HANDOFF](docs/HANDOFF.md) (Chinese): where the project stands and what to pick up next.
 - [RELEASE](docs/RELEASE.md) (Chinese): the checklist between here and a build that can be handed to someone else — remaining manual checks, release compliance, and the decisions only the maintainer can make.
+- [UPDATER](docs/UPDATER.md) (Chinese): how the signed GitHub Releases update flow is built, key handling, and the release checklist.
 - [MANUAL-TEST](docs/MANUAL-TEST.md) (Chinese): the hands-on test script for the 0.1.0 installers — what to click, what to expect, and how to log a failure.
 
 ---
@@ -146,5 +148,6 @@ notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), shipped with th
 ## Known gaps
 
 - No end-to-end test infrastructure yet.
-- Installers (NSIS and MSI) are produced by `pnpm tauri build`, but they are not code-signed.
+- Installers (NSIS and MSI) are produced by `pnpm tauri build`, but they are not Authenticode
+  code-signed (SmartScreen may warn); updater artifacts carry a separate Minisign signature.
 - Bundle size: the main chunk is over 500 kB.

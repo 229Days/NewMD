@@ -17,13 +17,18 @@
 
 | 类型 | 文件（仓库相对路径）                                                             | 字节数     | SHA-256                                                            |
 | ---- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,064,047 | `3F1AE3269A6F85C61F11E700954C69EFC664DDA99093530020EC5ABCC059498C` |
-| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,626,816 | `11843146DB2C3A4F9FA357034DDCB97FC552AFBE789E1244BD7C3C7AA2E0FED0` |
+| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,745,495 | `9260735632B2138D575828D7BDBE1599D7A74149C4ED83706B9B5DB77A0CA614` |
+| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 15,671,296 | `9981618BC434C2EE10E367C0F867C83BFD082EB05BA406F783B937969D9B5663` |
 
 两个包都**没有代码签名**。SmartScreen 的「Windows 已保护你的电脑」是预期：点「更多信息」→「仍要运行」。
 （这是发行决策，不是这一轮的缺陷；见 RELEASE §4。）
 两个包装完后，安装目录里都应有 `LICENSE.txt`（MIT + NO CLAUDE License，MITNC-1.0）与
 `THIRD_PARTY_NOTICES.txt`（第三方软件声明）；卸载时一并移除。
+
+内置更新在「设置 → 更新」：未发 GitHub Release 时点「检查更新」会显示
+`更新失败：Could not fetch a valid release JSON from the remote`；上传
+`latest.json` 后，同版 0.1.0 应显示「已经是最新版本」。真实下载安装待下一个版本验证，步骤见
+[UPDATER.md](UPDATER.md)。
 
 把两个包拷到被测机器上，用 PowerShell 校验：
 

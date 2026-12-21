@@ -14,12 +14,12 @@
 每片合入前都要能复现这一行（命令见 HANDOFF §7）：
 
 ```
-pnpm test          core 474 / 42 文件，ui 83 / 13，export 56 / 4
+pnpm test          core 474 / 42 文件，ui 88 / 14，export 56 / 4
 pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.41 MiB + MSI 13.95 MiB 已产出（未签名；HANDOFF §3.33）
+pnpm tauri build   ✅ 0 —— NSIS 14.06 MiB + MSI 14.95 MiB 已产出（无 Authenticode 签名；HANDOFF §3.35）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -42,9 +42,9 @@ golden             21 个语料，6 个带 .expected.md
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
 - [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-20 修完盲测并
       补文件关联 / 中文未命名，2026-12-21 加专属 Markdown 文件图标、安装器主题和自动首选非 C 盘
-      目录后重打包，又加入 MITNC 许可证与第三方 NOTICE，产出 NSIS
-      `一页如歌_0.1.0_x64-setup.exe`（13.41 MiB）与 MSI `一页如歌_0.1.0_x64_zh-CN.msi`
-      （13.95 MiB）；哈希、缓存与修复见 HANDOFF §3.33 / §3.31 / §3.30 / §3.29 / §3.21。
+      目录后重打包，又加入 MITNC 许可证、第三方 NOTICE、生产 CSP 与内置 Tauri 更新，产出 NSIS
+      `一页如歌_0.1.0_x64-setup.exe`（14.06 MiB）与 MSI `一页如歌_0.1.0_x64_zh-CN.msi`
+      （14.95 MiB）；哈希、缓存与修复见 HANDOFF §3.35 / §3.33 / §3.31 / §3.30 / §3.29 / §3.21。
       干净 Hyper-V Windows 11 26H2 VM 的 NSIS / MSI 安装、启动、打开样张、四种导出和卸载已走，
       见 HANDOFF §3.29 与下方「安装包」项。
 
@@ -100,8 +100,9 @@ golden             21 个语料，6 个带 .expected.md
       Known gaps 删掉「没有截图」（HANDOFF §3.32）。
 - [x] **ADR 同步** —— 2026-12-21 在 ADR-0001 §4 补「实现状态」并记入变更日志：M1–M6 交付物已
       实现、M6 切片收口；同时明确这**不等于验收全绿**（HANDOFF §3.32）。
-- [x] **第三方许可** —— 2026-12-21 生成 `THIRD_PARTY_NOTICES.md`：294 个 npm 生产包版本、238 个
-      Rust runtime crate 版本、253 份去重许可原文，附 8 个 tarball 缺 license 文件的上游补充
+- [x] **第三方许可** —— 2026-12-21 生成 `THIRD_PARTY_NOTICES.md`：加入 updater 依赖后现为 295 个
+      npm 生产包版本、280 个 Rust runtime crate 版本、287 份去重许可原文，附 8 个 tarball 缺
+      license 文件的上游补充
       （HANDOFF §3.31）。`THIRD_PARTY_NOTICES.txt` 与 `LICENSE.txt` 一起由 NSIS / MSI 安装到
       安装目录，卸载器会删掉；`pnpm notices` 可重生成。
 - [x] **CSP** —— 2026-12-21 `tauri.conf.json` 的生产 `csp` 从 `null` 换成指令表：脚本仅 self + `wasm-unsafe-eval`（Shiki），无 `unsafe-eval` / inline script；`connect-src` 仅 self 与
@@ -113,10 +114,16 @@ golden             21 个语料，6 个带 .expected.md
 
 ## 4. 分发决策（需要拍板，不是代码量）
 
-- [ ] **代码签名** —— 不签名，Windows 会弹 SmartScreen。签不签、用哪张证书，是成本决策。
-- [ ] **自动更新** —— 接 Tauri updater 还是先手动发版。（ADR-0001 §6 未决问题 2 保持开放。）
-- [ ] **发布渠道** —— GitHub Releases，还是只在本机分发。
-- [ ] **架构与运行时** —— x64 是默认；ARM64 要不要；WebView2 走系统自带还是 bootstrapper。
+- [x] **代码签名** —— 2026-12-21 决定 0.1.0 **不做 Windows Authenticode 代码签名**，接受
+      SmartScreen 提示；没有购买证书。更新包的 Minisign 签名是另一回事（§3.35）。
+- [x] **自动更新** —— 2026-12-21 决定内置 **Tauri updater**（`tauri-plugin-updater` 2.13.1）：
+      设置面板手动检查，GitHub Releases 的静态 `latest.json`，Minisign 验签 +
+      `requireSignedVersion`，Windows passive 安装后自动重启。操作见
+      [UPDATER](UPDATER.md) 与 HANDOFF §3.35。**还没有真实 Release 可做端到端下载/安装验收。**
+- [x] **发布渠道** —— 2026-12-21 决定 **GitHub Releases**（公开仓库）。本地已生成带
+      `latest.json` 的 `release/v0.1.0/` 待上传目录；尚未 push / 创建 Release。
+- [x] **架构与运行时** —— 2026-12-21 决定只做 **Windows x64**；WebView2 系统已有就用，缺失时
+      用当前安装器的 `downloadBootstrapper` 下载。不做 ARM64。
 - [x] **安装包验收** —— 见 §2 最后一条；它同时是 ⑨ 的验收。2026-12-21 CSP 后又在干净 VM 用
       最终 NSIS 重走四种导出，HTML / ZIP / DOCX / PDF 全部生成（HANDOFF §3.34）；MSI 沿用
       §3.29 / §3.31 的安装、卸载与法律文件验收，CSP 后没有重装 MSI。

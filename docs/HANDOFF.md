@@ -1,7 +1,7 @@
 # 一页如歌（Pagelira）交接文档（HANDOFF）
 
 > 给下一个 Claude Code 会话用：读完本文件即可接着干，不必重读整个仓库。
-> 更新时间：2026-12-21（第三方 NOTICE、README / ADR、版本决定、CSP 与干净 VM 回归）｜ 代码基线：`e929f3a`
+> 更新时间：2026-12-21（第三方 NOTICE、CSP、释放决策、内置 Tauri 更新）｜ 代码基线：`98d7763`
 > ⚠️ 仓库是 **public** 的 —— 任何文档、注释、提交信息里都不要写本机绝对路径、
 > token、密钥、账号。（上一版交接文档里的本机路径已在首次 push 前抹掉，别写回去。）
 >
@@ -39,15 +39,15 @@
 
 **验证基线（HEAD = `e929f3a` —— 最后一次改代码的提交）**：
 
-| 检查                       | 结果                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `pnpm test`                | core **474** / 42 文件，ui **83** / 13 文件，export **56** / 4 文件（新包） 全绿            |
-| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                       |
-| prettier `--check`         | 全绿                                                                                        |
-| `cargo check`（src-tauri） | 0                                                                                           |
-| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                |
-| `pnpm tauri build`         | ✅ **0**（2026-12-21 CSP 打包后）—— NSIS 13.41 MiB、MSI 13.95 MiB 已产出（未签名；§3.33）   |
-| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增） |
+| 检查                       | 结果                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm test`                | core **474** / 42 文件，ui **88** / 14 文件，export **56** / 4 文件（含新增更新界面测试） 全绿          |
+| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                                   |
+| prettier `--check`         | 全绿                                                                                                    |
+| `cargo check`（src-tauri） | 0                                                                                                       |
+| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                            |
+| `pnpm tauri build`         | ✅ **0**（2026-12-21 更新签名包）—— NSIS 14.06 MiB、MSI 14.95 MiB 已产出（未 Authenticode 签名；§3.35） |
+| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增）             |
 
 **每改一行都应复现这一基线**，命令见 §7。
 
@@ -1418,6 +1418,66 @@ HTML / ZIP / DOCX 的保存对话框和 PDF 的「将打印输出另存为」都
 VM 保持 Off。**未做**：CSP 后未重装 MSI；没有在 Word / 浏览器里逐页检查导出排版，没有实际
 启动 `pnpm tauri dev`。代码和包均未改，哈希仍是 §3.33。
 
+### 3.35 内置 Tauri 应用内更新与 0.1.0 分发决定（2026-12-21，`98d7763`）
+
+**来源**：用户拍板 0.1.0 的分发决策：**不买 Windows 代码签名证书；内置 Tauri updater；
+GitHub Releases 渠道；只做 x64，WebView2 系统已有就用、缺失时由安装器下载 bootstrapper**。
+前三项已在代码 / 配置里落地；第四项保持当前构建与安装器默认 `downloadBootstrapper` 行为。
+`RELEASE.md` §4 的四项决策因此勾选，剩下的只有真机手测、上传 Release、首次更新实机验证。
+
+**运行时**：
+
+- 官方 updater 插件 `tauri-plugin-updater`（Rust）与 `@tauri-apps/plugin-updater` 都钉在
+  **2.13.1**（JS/Rust 同版）；`Cargo.toml` 的 `rust-version` 升到 **1.90**（插件的实际要求）。
+  Rust 注册插件，capability 加 `updater:default`；没有加 `tauri-plugin-process`，因为 Windows
+  updater 安装时自己退出并由安装器重启（`restartAfterInstall: true`）。
+- `tauri.conf.json`：`bundle.createUpdaterArtifacts: true`；`plugins.updater.endpoints` 指向
+  `https://github.com/229Days/NewMD/releases/latest/download/latest.json`；
+  `requireSignedVersion: true`（签名注释绑定 `version:0.1.0`，防旧包冒充）；
+  Windows `installMode: passive`。公钥在 `plugins.updater.pubkey`，私钥不在仓库。
+- 设置面板底部新增「更新」。只做**手动检查**（启动时不自动联网），状态覆盖检查中、已是最新、
+  有新版本（版本 + notes）、下载进度、安装中、失败原文。UI 通过新增的可选
+  `PlatformAdapter.checkForUpdates` / `installUpdate` 调 Tauri，浏览器适配器没有这两个方法，
+  整段不显示；`packages/ui/tests/updates.test.tsx` 覆盖了这条状态机。
+- `scripts/make-updater-manifest.mjs` 在签名构建后生成 `release/v<version>/`：
+  `latest.json` + NSIS exe/msi 与各自的 `.sig`（共五个文件，`release/` 已忽略）。清单同时有
+  `windows-x86_64-nsis`、`windows-x86_64-msi`、`windows-x86_64`（后备指 NSIS）；updater 会按
+  已安装包的 bundle 类型选择条目。完整操作（含构建环境变量、版本号同步、上传后验证）写在
+  [UPDATER.md](UPDATER.md)。
+- 更新签名密钥已在本机生成：`%USERPROFILE%\.tauri\pagelira.key`（加密私钥）、
+  `.tauri\pagelira.key.password`、`.tauri\pagelira.key.pub`。**私钥/密码须离线备份**；丢失后
+  已安装用户无法再通过内置更新收到新版。`.gitignore` 增加 `*.key`、`*.key.password`、
+  `release/`，公钥按内容入配置。这是更新包 Minisign 签名，**不是** Windows Authenticode 签名，
+  SmartScreen 仍可能出现。
+
+**验证与限制**：
+
+- `pnpm test` 现为 core 474 / ui **88**（新增 5 条更新 UI 测试）/ export 56；`pnpm typecheck`
+  （core / export / ui / desktop）与 Prettier 全过；`pnpm tauri build` 带签名环境变量退出码 0，
+  生成 NSIS 与 MSI 各一份 `.sig`。解码两条 `.sig`，trusted comment 都有 `version:0.1.0`；
+  `latest.json` 三个平台的 URL 已按 GitHub 路径编码，签名字符串非空。
+- 在最终 exe 的主机窗口里经 UI Automation 打开「设置 → 更新」并点「检查更新」：按钮会禁用并
+  显示「正在检查更新…」，约十几秒后显示 `更新失败：Could not fetch a valid release JSON from
+the remote`。这是目前没有 GitHub Release（`/releases/latest` 是 404）的预期结果，也证明插件
+  已注册、`updater:default` 权限生效、网络与错误状态机跑通。**未做**：真正从旧版下载并安装
+  新版的端到端验收（需要先上传首个 Release，再发一个更高版本）；没有为 updater 再跑一遍完整
+  干净 VM 安装/导出。`release/v0.1.0/latest.json` 和五个文件只在本地 generation 目录，**未 push、
+  未上传**。
+- 新增的 38 个 Rust / 1 个 npm 生产依赖重新生成进第三方声明：现为 **295** 个 npm 包版本、
+  **280** 个 Rust runtime crate、**287** 份不同许可原文，`THIRD_PARTY_NOTICES.md` 变成
+  839,651 B（`§3.31` 的 294/238/253/730,788 B 是加入 updater 前的历史快照）。生成器仍无缺失
+  license；`pnpm notices` 退出 0。`THIRD_PARTY_NOTICES.txt` 随新包更新。
+
+当前包（updater 构建，已是最终本地产物，替代 §3.34 的哈希）：
+
+| 包                                  | 大小                      | SHA-256                                                            |
+| ----------------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| `nsis/一页如歌_0.1.0_x64-setup.exe` | 14.06 MiB（14,745,495 B） | `9260735632B2138D575828D7BDBE1599D7A74149C4ED83706B9B5DB77A0CA614` |
+| `msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14.95 MiB（15,671,296 B） | `9981618BC434C2EE10E367C0F867C83BFD082EB05BA406F783B937969D9B5663` |
+
+两个 `.sig` 也在各自 `bundle/nsis`、`bundle/msi` 同目录；`release/v0.1.0/` 另有同样四个文件 +
+`latest.json`（全部被 `.gitignore` 排除）。
+
 ---
 
 ## 4. v1.0 功能缺口：7 项全部收口（**本轮范围已走完**）
@@ -1495,6 +1555,8 @@ VM 保持 Off。**未做**：CSP 后未重装 MSI；没有在 Word / 浏览器�
 - ADR §4 已补「实现状态」并记入变更日志（§3.32）。
 - 版本号定为 `0.1.0`，生产 CSP 已启用（§3.33）。
 - CSP 后的最终 NSIS 已在干净 VM 重走四种导出并通过（§3.34）。
+- 内置 Tauri updater、签名钥匙与 GitHub Release 的 manifest 已在 §3.35 / [UPDATER.md](UPDATER.md)；
+  Release 尚未上传，真实更新安装仍未实机验证。
 - ADR §2.3 里关于插件的描述与实现**有出入**（更早的会话已发现）：**改 ADR，不要照着 ADR 改代码**。
 
 ---
@@ -1591,17 +1653,18 @@ git log --oneline -5    # 最上面是本文档的提交；代码基线见下
 git remote -v           # 远端地址（只看，不写进仓库）
 ```
 
-- **代码基线**：`e929f3a`（2026-12-21 启用生产 CSP、单独保留开发 CSP；§3.33）。之前的代码提交：
-  `9a5334a`（生成并随安装器分发第三方 NOTICE；§3.31）、`1968346`（采用 MITNC-1.0 并随安装器分发；§3.30）、`a850126`（NSIS 卸载桌面快捷方式锁重试；
+- **代码基线**：`98d7763`（2026-12-21 内置 Tauri 更新、签名与发布清单；§3.35）。之前的代码提交：
+  `e929f3a`（启用生产 CSP、单独保留开发 CSP；§3.33）、`9a5334a`（生成并随安装器分发第三方 NOTICE；§3.31）、`1968346`（采用 MITNC-1.0 并随安装器分发；§3.30）、`a850126`（NSIS 卸载桌面快捷方式锁重试；
   §3.29）、`c74c279`（安装器主题刷新 + 自动首选非 C 盘目录；§3.28）、`1f2fc20`（Markdown 文件
   专属文档图标；§3.27）、`90ce9bf`（安装时文件关联与中文未命名；§3.26）、`b5671be`（盲测后的
   修复；§3.25）、`4a0392a`（真机报告后的修复；§3.24）、`035e0a5`（换折页 M↓ 图标；§3.23）、
   `78b6587`（定名一页如歌 / Pagelira；§3.22）、`d8d9aa3`（M6 切片 ⑧）；其他的提交都是文档：
   `675ecdc`、`0a88285`、`43c6866`、`488cf69`、`95425b2`、`66f07fc`、`40162db`、`f49ba27`、
-  `eea7b04`、`cc0d466`、`e4fb49e`、`6c35697`、`92d301b`、`a6bd65f`、`b524fc3`、`d166765`，以及
-  本文件对应的那条（`git log -1`）。**⑨ 的打包已完成（§3.21）**；干净 VM 的安装、启动、打开样张、
-  四种导出和卸载已在 §3.29 走完；MITNC、第三方 NOTICE、README 截图与 ADR 同步、版本号决定与
-  CSP 分别在 §3.30–§3.33。剩下的是 `RELEASE.md` 的发布决策与其余真机手测。
+  `eea7b04`、`cc0d466`、`e4fb49e`、`6c35697`、`92d301b`、`a6bd65f`、`b524fc3`、`d166765`、
+  `eeeed08`、`faf5e7b`、`386c900`，以及本文件对应的那条（`git log -1`）。**⑨ 的打包已完成
+  （§3.21）**；干净 VM 的安装、启动、打开样张、四种导出和卸载已在 §3.29 走完；MITNC、第三方
+  NOTICE、README 截图与 ADR 同步、版本号决定、CSP 和更新分别在 §3.30–§3.35。剩下的是其余真机
+  手测、GitHub Release 的实际上传与首次更新实机验收。
 - **提交风格**：英文祈使句标题 + 空行 + 正文解释「做了什么 / 为什么 / 验收在哪」，与历史一致；
   末尾保留 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
 - **提交前**：`git status --short` 只应包含预期文件；`git diff --check`；prettier 检查见上方。
