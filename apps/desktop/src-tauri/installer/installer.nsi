@@ -1025,6 +1025,22 @@ Section Uninstall
     ${If} $0 = 1
       !insertmacro UnpinShortcut "$DESKTOP\${PRODUCTNAME}.lnk"
       Delete "$DESKTOP\${PRODUCTNAME}.lnk"
+      ; A freshly provisioned Windows 11 image can briefly hold the new .lnk
+      ; open (seen once while Windows Backup was being offered on the
+      ; desktop). Retry for up to five seconds, then let NSIS queue the
+      ; delete for the next reboot if a shell extension still has it locked.
+      StrCpy $R0 0
+      ${Do}
+        ${IfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+          ${ExitDo}
+        ${EndIf}
+        Sleep 250
+        Delete "$DESKTOP\${PRODUCTNAME}.lnk"
+        IntOp $R0 $R0 + 1
+      ${LoopUntil} $R0 >= 20
+      ${If} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+        Delete /REBOOTOK "$DESKTOP\${PRODUCTNAME}.lnk"
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 
