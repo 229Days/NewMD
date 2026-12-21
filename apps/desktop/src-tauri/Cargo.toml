@@ -3,6 +3,7 @@ name = "newmd"
 version = "0.1.0"
 description = "A Typora-like Markdown editor"
 authors = ["Pagelira contributors"]
+license-file = "../../../LICENSE"
 edition = "2021"
 rust-version = "1.77"
 

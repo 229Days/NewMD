@@ -118,10 +118,22 @@ Not in place yet, but required by the ADR: Playwright end-to-end tests, and a Ch
 
 ---
 
+## License
+
+一页如歌 / Pagelira is **source-available** under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE):
+MIT-style permissions for everyone except Anthropic, PBC, its affiliates, and the excluded parties
+described in the license. It allows commercial use, modification, and redistribution for everyone
+else. MITNC-1.0 is not an OSI-approved open-source license; its SPDX reference is
+`LicenseRef-MITNC-1.0`.
+
+Third-party dependencies remain under their respective licenses. Their notices have not yet been
+consolidated.
+
+---
+
 ## Known gaps
 
 - No end-to-end test infrastructure yet.
 - Installers (NSIS and MSI) are produced by `pnpm tauri build`, but they are not code-signed.
 - No screenshots in this README; the UI has moved on since the last capture.
 - Bundle size: the main chunk is over 500 kB.
-- No license file has been chosen.
