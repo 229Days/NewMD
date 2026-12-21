@@ -1,7 +1,7 @@
 # 一页如歌（Pagelira）交接文档（HANDOFF）
 
 > 给下一个 Claude Code 会话用：读完本文件即可接着干，不必重读整个仓库。
-> 更新时间：2026-12-21（干净 Windows 11 虚拟机验收、MITNC-1.0 许可证）｜ 代码基线：`1968346`
+> 更新时间：2026-12-21（干净 Windows 11 虚拟机验收、MITNC-1.0 许可证、第三方 NOTICE）｜ 代码基线：`9a5334a`
 > ⚠️ 仓库是 **public** 的 —— 任何文档、注释、提交信息里都不要写本机绝对路径、
 > token、密钥、账号。（上一版交接文档里的本机路径已在首次 push 前抹掉，别写回去。）
 >
@@ -37,17 +37,17 @@
 | **v1.0 功能缺口**（用户本轮圈定的范围） | ✅ **7 项全部收口**：拖拽 `d1c1a1d`、本地路径插入 `146452b`、front matter 编辑 `a370e1a`、Shiki 高亮 `8d7d81c`、`[TOC]` 目录 `190d1cc` + `5e35a48`、重命名引用重写 `bb51e9b` `52198e5` `4ff3af9` `12738ae` `b7d3bbe` `ed5f6b9`（ADR-0003）、**多光标** `3694e03`（ADR-0004 —— 源码模式做，WYSIWYG **明确不做**）。见 §4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | M6 导出与体验                           | 🟡 **①–⑨ 已走完：安装包已产出（NSIS + MSI），干净 VM 验收已走（§3.29）** —— 设计全在 [ADR-0005](docs/adr/0005-export-and-experience.md)（七条决策 + 九片切分，见 §6）。① 号切片（正文样式表）`475c42f`（§3.11），② 号切片（`packages/export` + `@newmd/core/document` + MD→HTML 序列化器）`08cbcb4` `240fd92` `cfbd7f6`（§3.12），③ 号切片（HTML 导出的通路：导出下拉 + 保存对话框 + 写盘）`b3b3c7f`（§3.13），④ 号切片（PDF：隐藏 iframe + 系统打印）`30dab97`（§3.14），⑤ 号切片（Markdown + zip）`3ffac01`（§3.15），⑥ 号切片（DOCX）`8a3a9d2`（§3.16），⑦ 号切片（专注 / 打字机模式）`c216a03`（§3.17），⑧ 号切片（拼写检查开关）`d8d9aa3`（§3.18），⑨ 号切片（打包）在 vcvars64 环境里 `pnpm tauri build` 通过，预置缓存后产出 `NewMD_0.1.0_x64-setup.exe` 与 `NewMD_0.1.0_x64_en-US.msi`（§3.21）；2026-12-19 定名 **一页如歌**（拉丁名 **Pagelira**）并重打包（§3.22），同日图标换成折页 + M↓（§3.23）；2026-12-20 修完真机报告（§3.24），又修盲测（§3.25），再补安装时文件关联与中文未命名（§3.26），2026-12-21 加 Markdown 文件专属文档图标（§3.27），同日晚安装器主题刷新 + 自动首选非 C 盘目录（§3.28）；2026-12-21 在干净 Win11 26H2 VM 上完成 NSIS / MSI 安装、启动、打开样张、NSIS 四种导出和卸载验收（§3.29），其余真机手测仍未做 |
 
-**验证基线（HEAD = `1968346` —— 最后一次改代码的提交）**：
+**验证基线（HEAD = `9a5334a` —— 最后一次改代码的提交）**：
 
-| 检查                       | 结果                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `pnpm test`                | core **474** / 42 文件，ui **83** / 13 文件，export **56** / 4 文件（新包） 全绿            |
-| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                       |
-| prettier `--check`         | 全绿                                                                                        |
-| `cargo check`（src-tauri） | 0                                                                                           |
-| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                |
-| `pnpm tauri build`         | ✅ **0**（2026-12-21 MITNC 打包后）—— NSIS 13.37 MiB、MSI 13.86 MiB 已产出（未签名；§3.30） |
-| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增） |
+| 检查                       | 结果                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `pnpm test`                | core **474** / 42 文件，ui **83** / 13 文件，export **56** / 4 文件（新包） 全绿             |
+| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                        |
+| prettier `--check`         | 全绿                                                                                         |
+| `cargo check`（src-tauri） | 0                                                                                            |
+| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                 |
+| `pnpm tauri build`         | ✅ **0**（2026-12-21 NOTICE 打包后）—— NSIS 13.41 MiB、MSI 13.95 MiB 已产出（未签名；§3.31） |
+| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增）  |
 
 **每改一行都应复现这一基线**，命令见 §7。
 
@@ -1269,8 +1269,8 @@ License（不是 Non-Commercial）。官方仓库：<https://github.com/the-shop
 - **仓库内元数据**：根 `package.json` 和 core / export / ui / desktop 四个 workspace
   `package.json` 都加了 `"license": "SEE LICENSE IN LICENSE"`；`apps/desktop/src-tauri/Cargo.toml`
   加 `license-file = "../../../LICENSE"`（`cargo metadata` 能解析到），未再放 `license` 表达式。
-  README 新增 License 段，写明 source-available / not OSI-approved / SPDX 与第三方 notice 尚未整理；
-  Known gaps 删掉了「No license file has been chosen」。
+  README 新增 License 段，写明 source-available / not OSI-approved / SPDX（当时写的第三方 notice
+  尚未整理，§3.31 已补）；Known gaps 删掉了「No license file has been chosen」。
 - **随安装器分发**：`tauri.conf.json` 的 `bundle.resources` 加
   `"../../../LICENSE": "LICENSE.txt"`；`pnpm tauri build` 0。生成的 NSIS 有
   `File ... LICENSE.txt` 与卸载 `Delete`，WiX 有对应的 `File Name="LICENSE.txt"`。在干净 VM
@@ -1278,14 +1278,57 @@ License（不是 Non-Commercial）。官方仓库：<https://github.com/the-shop
   卸载器都把它删除（NSIS `/S` 卸载后目录与 LICENSE 均不存在，MSI `/S` 卸载同样）。这次只是
   加文本资源；四种导出、主题、D 盘迁移等行为未改，不重跑了完整手测。
 
-当前包（把 MITNC 文本打进安装器后；替代 §3.29 的哈希）：
+`1968346` 时的包（把 MITNC 文本打进安装器后；随后 §3.31 加入第三方 notices，当前哈希看 §3.31）：
 
 | 包                                  | 大小                      | SHA-256                                                            |
 | ----------------------------------- | ------------------------- | ------------------------------------------------------------------ |
 | `nsis/一页如歌_0.1.0_x64-setup.exe` | 13.37 MiB（14,017,170 B） | `47EAA553D152780A8BA51B3B9DCDEC6D3E08A6C67DA5F73EBBE53139B47BD975` |
 | `msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 13.86 MiB（14,532,608 B） | `7D6D1108FAECA6E03F19BD10AB3B72A5F3FA3B6B374327BB7A8EBBF2A22D35F2` |
 
-**未做**：第三方依赖的致谢 / NOTICE 仍未整理；README 截图、CSP、ADR 同步仍开。
+**未做**：第三方依赖的致谢 / NOTICE 当时仍未整理（随后 §3.31 已补）；README 截图、CSP、ADR 同步仍开。
+
+### 3.31 第三方依赖 NOTICE 生成与随包分发（2026-12-21，`9a5334a`）
+
+**来源**：按发布合规顺序收「第三方依赖的致谢 / NOTICE」。新增根目录
+`THIRD_PARTY_NOTICES.md`，730,788 B、14,150 行，SHA-256
+`20E312BF85C287C9904AEF490C083AE567D8408A8E3AAB42888E0618A41894B3`。它由
+`scripts/generate-third-party-notices.mjs`（`pnpm notices`，Node 内置模块）从已安装的生产树生成：
+
+- **294 个 npm 包版本**（`pnpm licenses list --prod --json`）和 **238 个 Rust runtime crate
+  版本**（`cargo metadata --filter-platform x86_64-pc-windows-msvc`，只走 app crate 的 normal
+  dependency；19 个只在 build 时用的 Rust crate 与 devDependencies 不进包、不计入）。
+- 每个包一行：版本、声明的许可证表达式、npmjs / crates.io 的版本页、链接到 `T###` 文本块。
+  license 文件按内容（统一 CRLF→LF 后）去重，共 **253 份不同的许可证原文**，每份只印一次，各包
+  用锚点互链。双许可包的原生多份 license 文件都保留（不替使用者选 license）。
+- 并非所有依赖都是 MIT：如 `elkjs@0.9.3` 是 EPL-2.0，5 个 Rust crate 是 MPL-2.0，另有
+  Apache-2.0、BSD-3-Clause、Zlib、Unicode-3.0、Unlicense 等；文本块覆盖这些原文，每行的
+  package 页链接就是对应版本的源码获取入口。TypeScript 另带的 `ThirdPartyNoticeText.txt`
+  也纳入。WebView2 runtime、NSIS、WiX、MSVC 等系统 / 构建工具不在列表；Tauri 来的安装器模板
+  在文件开头记了 Tauri（MIT OR Apache-2.0），Tauri 自身在表里。
+- **8 个 tarball 没带 license 文件**：npm 的 `format@0.2.2`、`remark-math@6.0.0`，crate 的
+  `alloc-stdlib@0.3.0`、`defmt-parser@1.0.0`、`selectors@0.38.0`、`webview2-com@0.39.1`、
+  `webview2-com-macros@0.8.1`、`webview2-com-sys@0.39.1`。从上游仓库（或同一 MPL/BSD 文本的另一
+  crate）取了原文，存进 `scripts/third-party-overrides/`（含来源 README），生成器合并；所以
+  不依赖生成时联网。另 `khroma` 的 package.json 没 license 字段但自带 license 文件是 MIT，
+  `format` 的 README 也声明 MIT——这两处表里用 `MIT*` 并在表下注明。
+- `.prettierignore` 排除生成的 NOTICE 和覆盖文本；`.gitattributes` 对这两类文件设
+  `-whitespace`，因为原文里确实有行尾空格，必须逐字保留，不能再让 `git diff --check` 误报。
+  `pnpm notices` 两次生成的 SHA-256 一致（确定性）。`pnpm test`（core 474 / export 56 / ui 83）
+  与 `pnpm typecheck` 重跑通过。
+- `tauri.conf.json` 的 `bundle.resources` 把 `THIRD_PARTY_NOTICES.md` 映射为
+  `THIRD_PARTY_NOTICES.txt`；`pnpm tauri build` 0。恢复 `Before Pagelira` 后在干净 VM 分别安装
+  NSIS / MSI：两个安装目录里的 `THIRD_PARTY_NOTICES.txt` 都是 730,788 B、SHA-256 与仓库一致，
+  `LICENSE.txt` 也仍在；两边卸载都同时删掉两个文本，目录不残留。
+
+当前包（NOTICE 随包后；替代 §3.30 的哈希）：
+
+| 包                                  | 大小                      | SHA-256                                                            |
+| ----------------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| `nsis/一页如歌_0.1.0_x64-setup.exe` | 13.41 MiB（14,062,660 B） | `70EC792E6BD64FEE72628DB01CF5149C15D8B709FD381F9FFDE8B38796240868` |
+| `msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 13.95 MiB（14,626,816 B） | `BCB89995F84114B31FD8A70AAA13488AD80277F4AB3487E4394BD861486C9022` |
+
+**未做**：没有做外部律师的逐条合规审查；包级 notice 可复核但不是对每个 crate 的专利 / 法域结论。
+README 截图、ADR 同步、CSP、签名与发布渠道仍开。
 
 ---
 
@@ -1359,7 +1402,7 @@ License（不是 Non-Commercial）。官方仓库：<https://github.com/the-shop
 ### 5.3 文档与合规
 
 - 许可证 2026-12-21 已选定为 MITNC-1.0（source-available，非 OSI；§3.30），`LICENSE.txt` 随包；
-  第三方依赖 NOTICE 尚未整理。
+  第三方依赖 `THIRD_PARTY_NOTICES.txt` 也已生成并随包（§3.31）。
 - README 没有截图 / 动图。
 - ADR §4 里程碑表还停在 M4/M5 未完成的状态，要同步（M5 已完成）。
 - ADR §2.3 里关于插件的描述与实现**有出入**（更早的会话已发现）：**改 ADR，不要照着 ADR 改代码**。
@@ -1458,16 +1501,17 @@ git log --oneline -5    # 最上面是本文档的提交；代码基线见下
 git remote -v           # 远端地址（只看，不写进仓库）
 ```
 
-- **代码基线**：`1968346`（2026-12-21 采用 MITNC-1.0 并随安装器分发；§3.30）。之前的代码提交：
-  `a850126`（NSIS 卸载桌面快捷方式锁重试；§3.29）、`c74c279`（安装器主题刷新 + 自动首选非 C
-  盘目录；§3.28）、`1f2fc20`（Markdown 文件专属文档图标；§3.27）、`90ce9bf`（安装时文件关联
-  与中文未命名；§3.26）、`b5671be`（盲测后的修复；§3.25）、`4a0392a`（真机报告后的修复；
-  §3.24）、`035e0a5`（换折页 M↓ 图标；§3.23）、`78b6587`（定名一页如歌 / Pagelira；§3.22）、
-  `d8d9aa3`（M6 切片 ⑧）；其他的提交都是文档：`675ecdc`、`0a88285`、`43c6866`、`488cf69`、
-  `95425b2`、`66f07fc`、`40162db`、`f49ba27`、`eea7b04`、`cc0d466`、`e4fb49e`、`6c35697`、
-  `92d301b`、`a6bd65f`，以及本文件对应的那条（`git log -1`）。**⑨ 的打包已完成（§3.21）**；
-  干净 VM 的安装、启动、打开样张、四种导出和卸载已在 §3.29 走完。剩下的是 `RELEASE.md` 的
-  发布决策、其余真机手测，以及第三方依赖的 NOTICE。
+- **代码基线**：`9a5334a`（2026-12-21 生成并随安装器分发第三方 NOTICE；§3.31）。之前的代码提交：
+  `1968346`（采用 MITNC-1.0 并随安装器分发；§3.30）、`a850126`（NSIS 卸载桌面快捷方式锁重试；
+  §3.29）、`c74c279`（安装器主题刷新 + 自动首选非 C 盘目录；§3.28）、`1f2fc20`（Markdown 文件
+  专属文档图标；§3.27）、`90ce9bf`（安装时文件关联与中文未命名；§3.26）、`b5671be`（盲测后的
+  修复；§3.25）、`4a0392a`（真机报告后的修复；§3.24）、`035e0a5`（换折页 M↓ 图标；§3.23）、
+  `78b6587`（定名一页如歌 / Pagelira；§3.22）、`d8d9aa3`（M6 切片 ⑧）；其他的提交都是文档：
+  `675ecdc`、`0a88285`、`43c6866`、`488cf69`、`95425b2`、`66f07fc`、`40162db`、`f49ba27`、
+  `eea7b04`、`cc0d466`、`e4fb49e`、`6c35697`、`92d301b`、`a6bd65f`、`b524fc3`，以及本文件对应
+  的那条（`git log -1`）。**⑨ 的打包已完成（§3.21）**；干净 VM 的安装、启动、打开样张、四种
+  导出和卸载已在 §3.29 走完；MITNC 与第三方 NOTICE 分别在 §3.30 / §3.31。剩下的是 `RELEASE.md`
+  的发布决策与其余真机手测。
 - **提交风格**：英文祈使句标题 + 空行 + 正文解释「做了什么 / 为什么 / 验收在哪」，与历史一致；
   末尾保留 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
 - **提交前**：`git status --short` 只应包含预期文件；`git diff --check`；prettier 检查见上方。

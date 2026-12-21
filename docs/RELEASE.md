@@ -19,7 +19,7 @@ pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.37 MiB + MSI 13.86 MiB 已产出（未签名；HANDOFF §3.30）
+pnpm tauri build   ✅ 0 —— NSIS 13.41 MiB + MSI 13.95 MiB 已产出（未签名；HANDOFF §3.31）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -42,8 +42,9 @@ golden             21 个语料，6 个带 .expected.md
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
 - [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-20 修完盲测并
       补文件关联 / 中文未命名，2026-12-21 加专属 Markdown 文件图标、安装器主题和自动首选非 C 盘
-      目录后重打包，产出 NSIS `一页如歌_0.1.0_x64-setup.exe`（13.37 MiB）与 MSI
-      `一页如歌_0.1.0_x64_zh-CN.msi`（13.86 MiB）；哈希、缓存与修复见 HANDOFF §3.30 / §3.29 / §3.21。
+      目录后重打包，又加入 MITNC 许可证与第三方 NOTICE，产出 NSIS
+      `一页如歌_0.1.0_x64-setup.exe`（13.41 MiB）与 MSI `一页如歌_0.1.0_x64_zh-CN.msi`
+      （13.95 MiB）；哈希、缓存与修复见 HANDOFF §3.31 / §3.30 / §3.29 / §3.21。
       干净 Hyper-V Windows 11 26H2 VM 的 NSIS / MSI 安装、启动、打开样张、四种导出和卸载已走，
       见 HANDOFF §3.29 与下方「安装包」项。
 
@@ -96,9 +97,10 @@ golden             21 个语料，6 个带 .expected.md
 - [ ] **版本号** —— 现在是 `0.1.0`；发第一个可安装版本前决定是 `0.1.0` 还是 `1.0.0`。
 - [ ] **README** —— 补截图（当前明确写着「UI 已变，图过期」），更新 Known gaps。
 - [ ] **ADR 同步** —— §4 里程碑表还停在 M4/M5 未完成的状态（HANDOFF §5.3）。
-- [ ] **第三方许可** —— Milkdown / CodeMirror / ProseMirror / Shiki / KaTeX / Mermaid / docx / zip
-      都是 MIT 类许可，发布物里要有致谢或 NOTICE；我们自己的 LICENSE 已随包装好，但第三方 notice
-      还没整理（README 也写着尚未整理）。
+- [x] **第三方许可** —— 2026-12-21 生成 `THIRD_PARTY_NOTICES.md`：294 个 npm 生产包版本、238 个
+      Rust runtime crate 版本、253 份去重许可原文，附 8 个 tarball 缺 license 文件的上游补充
+      （HANDOFF §3.31）。`THIRD_PARTY_NOTICES.txt` 与 `LICENSE.txt` 一起由 NSIS / MSI 安装到
+      安装目录，卸载器会删掉；`pnpm notices` 可重生成。
 - [ ] **CSP** —— `tauri.conf.json` 里 `"csp": null`；发布前收紧，确认没有远程内容加载。
 
 ---
