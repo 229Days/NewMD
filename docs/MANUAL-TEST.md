@@ -17,8 +17,8 @@
 
 | 类型 | 文件（仓库相对路径）                                                             | 字节数     | SHA-256                                                            |
 | ---- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,062,660 | `70EC792E6BD64FEE72628DB01CF5149C15D8B709FD381F9FFDE8B38796240868` |
-| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,626,816 | `BCB89995F84114B31FD8A70AAA13488AD80277F4AB3487E4394BD861486C9022` |
+| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,064,047 | `3F1AE3269A6F85C61F11E700954C69EFC664DDA99093530020EC5ABCC059498C` |
+| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,626,816 | `11843146DB2C3A4F9FA357034DDCB97FC552AFBE789E1244BD7C3C7AA2E0FED0` |
 
 两个包都**没有代码签名**。SmartScreen 的「Windows 已保护你的电脑」是预期：点「更多信息」→「仍要运行」。
 （这是发行决策，不是这一轮的缺陷；见 RELEASE §4。）

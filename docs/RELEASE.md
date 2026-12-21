@@ -19,7 +19,7 @@ pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.41 MiB + MSI 13.95 MiB 已产出（未签名；HANDOFF §3.31）
+pnpm tauri build   ✅ 0 —— NSIS 13.41 MiB + MSI 13.95 MiB 已产出（未签名；HANDOFF §3.33）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -44,7 +44,7 @@ golden             21 个语料，6 个带 .expected.md
       补文件关联 / 中文未命名，2026-12-21 加专属 Markdown 文件图标、安装器主题和自动首选非 C 盘
       目录后重打包，又加入 MITNC 许可证与第三方 NOTICE，产出 NSIS
       `一页如歌_0.1.0_x64-setup.exe`（13.41 MiB）与 MSI `一页如歌_0.1.0_x64_zh-CN.msi`
-      （13.95 MiB）；哈希、缓存与修复见 HANDOFF §3.31 / §3.30 / §3.29 / §3.21。
+      （13.95 MiB）；哈希、缓存与修复见 HANDOFF §3.33 / §3.31 / §3.30 / §3.29 / §3.21。
       干净 Hyper-V Windows 11 26H2 VM 的 NSIS / MSI 安装、启动、打开样张、四种导出和卸载已走，
       见 HANDOFF §3.29 与下方「安装包」项。
 
@@ -94,7 +94,7 @@ golden             21 个语料，6 个带 .expected.md
       package / Cargo 元数据与 README 已同步。
 - [x] **产品名与图标** —— 产品名 2026-12-19 定为**一页如歌**（拉丁名 **Pagelira**，中文优先；
       HANDOFF §3.22）；同日图标定为折页 + Markdown 的 **M↓**（§3.23），旧蓝圆 M 已换掉。
-- [ ] **版本号** —— 现在是 `0.1.0`；发第一个可安装版本前决定是 `0.1.0` 还是 `1.0.0`。
+- [x] **版本号** —— 2026-12-21 决定保持 `0.1.0`，作为首个可安装版本（HANDOFF §3.33）。
 - [x] **README** —— 2026-12-21 用干净 VM 的 `feature-tour.md` 画面补了
       [编辑器截图](screenshots/editor.png)；状态改为六项里程碑实现已交付、发布验收进行中；
       Known gaps 删掉「没有截图」（HANDOFF §3.32）。
@@ -104,7 +104,10 @@ golden             21 个语料，6 个带 .expected.md
       Rust runtime crate 版本、253 份去重许可原文，附 8 个 tarball 缺 license 文件的上游补充
       （HANDOFF §3.31）。`THIRD_PARTY_NOTICES.txt` 与 `LICENSE.txt` 一起由 NSIS / MSI 安装到
       安装目录，卸载器会删掉；`pnpm notices` 可重生成。
-- [ ] **CSP** —— `tauri.conf.json` 里 `"csp": null`；发布前收紧，确认没有远程内容加载。
+- [x] **CSP** —— 2026-12-21 `tauri.conf.json` 的生产 `csp` 从 `null` 换成指令表：脚本仅 self + `wasm-unsafe-eval`（Shiki），无 `unsafe-eval` / inline script；`connect-src` 仅 self 与
+      `ipc: http://ipc.localhost`，对象与表单禁掉；图片/字体只留 data/blob/self。`style-src`
+      保留 `unsafe-inline` 是用户动态 CSS 与 React 样式所必需。`devCsp` 只给 Vite HMR 放宽。
+      WebView2 实测响应头、开样张 0 个 CSP violation（HANDOFF §3.33）。
 
 ---
 

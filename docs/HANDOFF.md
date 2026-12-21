@@ -1,7 +1,7 @@
 # 一页如歌（Pagelira）交接文档（HANDOFF）
 
 > 给下一个 Claude Code 会话用：读完本文件即可接着干，不必重读整个仓库。
-> 更新时间：2026-12-21（第三方 NOTICE、README 截图 / ADR 同步）｜ 代码基线：`9a5334a`
+> 更新时间：2026-12-21（第三方 NOTICE、README / ADR、版本决定、CSP）｜ 代码基线：`e929f3a`
 > ⚠️ 仓库是 **public** 的 —— 任何文档、注释、提交信息里都不要写本机绝对路径、
 > token、密钥、账号。（上一版交接文档里的本机路径已在首次 push 前抹掉，别写回去。）
 >
@@ -37,17 +37,17 @@
 | **v1.0 功能缺口**（用户本轮圈定的范围） | ✅ **7 项全部收口**：拖拽 `d1c1a1d`、本地路径插入 `146452b`、front matter 编辑 `a370e1a`、Shiki 高亮 `8d7d81c`、`[TOC]` 目录 `190d1cc` + `5e35a48`、重命名引用重写 `bb51e9b` `52198e5` `4ff3af9` `12738ae` `b7d3bbe` `ed5f6b9`（ADR-0003）、**多光标** `3694e03`（ADR-0004 —— 源码模式做，WYSIWYG **明确不做**）。见 §4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | M6 导出与体验                           | 🟡 **①–⑨ 已走完：安装包已产出（NSIS + MSI），干净 VM 验收已走（§3.29）** —— 设计全在 [ADR-0005](docs/adr/0005-export-and-experience.md)（七条决策 + 九片切分，见 §6）。① 号切片（正文样式表）`475c42f`（§3.11），② 号切片（`packages/export` + `@newmd/core/document` + MD→HTML 序列化器）`08cbcb4` `240fd92` `cfbd7f6`（§3.12），③ 号切片（HTML 导出的通路：导出下拉 + 保存对话框 + 写盘）`b3b3c7f`（§3.13），④ 号切片（PDF：隐藏 iframe + 系统打印）`30dab97`（§3.14），⑤ 号切片（Markdown + zip）`3ffac01`（§3.15），⑥ 号切片（DOCX）`8a3a9d2`（§3.16），⑦ 号切片（专注 / 打字机模式）`c216a03`（§3.17），⑧ 号切片（拼写检查开关）`d8d9aa3`（§3.18），⑨ 号切片（打包）在 vcvars64 环境里 `pnpm tauri build` 通过，预置缓存后产出 `NewMD_0.1.0_x64-setup.exe` 与 `NewMD_0.1.0_x64_en-US.msi`（§3.21）；2026-12-19 定名 **一页如歌**（拉丁名 **Pagelira**）并重打包（§3.22），同日图标换成折页 + M↓（§3.23）；2026-12-20 修完真机报告（§3.24），又修盲测（§3.25），再补安装时文件关联与中文未命名（§3.26），2026-12-21 加 Markdown 文件专属文档图标（§3.27），同日晚安装器主题刷新 + 自动首选非 C 盘目录（§3.28）；2026-12-21 在干净 Win11 26H2 VM 上完成 NSIS / MSI 安装、启动、打开样张、NSIS 四种导出和卸载验收（§3.29），其余真机手测仍未做 |
 
-**验证基线（HEAD = `9a5334a` —— 最后一次改代码的提交）**：
+**验证基线（HEAD = `e929f3a` —— 最后一次改代码的提交）**：
 
-| 检查                       | 结果                                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| `pnpm test`                | core **474** / 42 文件，ui **83** / 13 文件，export **56** / 4 文件（新包） 全绿             |
-| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                        |
-| prettier `--check`         | 全绿                                                                                         |
-| `cargo check`（src-tauri） | 0                                                                                            |
-| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                 |
-| `pnpm tauri build`         | ✅ **0**（2026-12-21 NOTICE 打包后）—— NSIS 13.41 MiB、MSI 13.95 MiB 已产出（未签名；§3.31） |
-| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增）  |
+| 检查                       | 结果                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| `pnpm test`                | core **474** / 42 文件，ui **83** / 13 文件，export **56** / 4 文件（新包） 全绿            |
+| `pnpm typecheck`           | core / export / ui / desktop 四处 `tsc --noEmit` 全 0                                       |
+| prettier `--check`         | 全绿                                                                                        |
+| `cargo check`（src-tauri） | 0                                                                                           |
+| `pnpm build`               | 0（有 chunk 体积警告，见 §5.2；Shiki 让产物从 5.2 MB 涨到 16.2 MB，见 §3.5）                |
+| `pnpm tauri build`         | ✅ **0**（2026-12-21 CSP 打包后）—— NSIS 13.41 MiB、MSI 13.95 MiB 已产出（未签名；§3.33）   |
+| golden                     | `packages/core/tests/golden/` **21 个语料**，其中 6 个带 `.expected.md`（⑧ 不碰语法，未增） |
 
 **每改一行都应复现这一基线**，命令见 §7。
 
@@ -1345,7 +1345,55 @@ README 截图、ADR 同步、CSP、签名与发布渠道仍开。
   四种导出与卸载，MITNC 与第三方 NOTICE 已随包（指向 §3.29–§3.31）。同时写明这些
   **不把 `RELEASE.md` §2 的手测项和未决发布决定当已完成**。§7 变更记录加了同日一条。
 - `docs/RELEASE.md` 的 **README** 与 **ADR 同步** 两项已勾选，说明见本节。Prettier 检查通过；
-  其余发布项（CSP、版本号、签名、渠道等）仍照清单开放。
+  当时其余发布项（CSP、版本号、签名、渠道等）仍照清单开放，CSP 与版本号随后见 §3.33。
+
+### 3.33 版本号定为 `0.1.0`，生产 CSP 收紧（2026-12-21，`e929f3a`）
+
+**来源**：用户确认保持 `0.1.0` 作为首个安装版，并同意继续收 CSP。代码只改
+`apps/desktop/src-tauri/tauri.conf.json`（版本字段本来就全是 `0.1.0`，未改数字）；文档、图标名和
+包名不变。
+
+**生产 `csp`（对象式指令表）**：
+
+- `default-src 'self'`；`object-src 'none'`；`base-uri 'self'`；`form-action 'none'`。
+- `script-src 'self' 'wasm-unsafe-eval'`。没有 `unsafe-inline` 也没有 `unsafe-eval`；Shiki 的
+  Oniguruma 引擎是打包内的 WASM，所以必须留 `wasm-unsafe-eval`。Tauri 构建时会把打包脚本的
+  sha256 自动追加到响应头，实际见下文。
+- `style-src 'self' 'unsafe-inline'` 是**必要残留**：设置的「用户自定义 CSS」会被
+  `useUserCss` 写进运行时创建的 `<style>`，React 还用 style 属性（样张里有 75 个 `[style]`），
+  KaTeX / Mermaid 也会插入内联样式。Tauri 只给构建期 HTML 内的样式加哈希，动态 CSS 无法预知；
+  去掉它会把用户 CSS 和这些样式一起打断。生产响应头实测就是 `style-src 'self' 'unsafe-inline'`
+  （没有自动加 style hash/nonce）。
+- `img-src 'self' data: blob:`、`font-src 'self' data:`（本地图 / 内联图与 KaTeX 字体）。
+- `connect-src 'self' ipc: http://ipc.localhost` —— 只允许应用自身和 Tauri IPC；没有远程
+  HTTP(S)、CDN、WebSocket 来源。`worker-src 'self' blob:` 给打包依赖的 worker 路径；没有
+  `worker-src` 以外的新来源。
+- **`devCsp` 单独一层**：只在开发时用于 Vite HMR 的 `unsafe-inline` / `unsafe-eval` 与
+  `ws://localhost:5173`、`http://localhost:5173`；生产不采用。两层写在同一处，避免开发期把生产
+  放宽而不知道。
+
+**验证**：
+
+- 为查运行时响应，临时把 `additionalBrowserArgs` 设为远程调试端口 `9222` 的参数，`pnpm tauri build --no-bundle` 后经 WebView2 DevTools Protocol
+  查看：实际响应头包含上述生产指令、`script-src` 的 sha256 和 `'wasm-unsafe-eval'`，**没有**
+  `unsafe-eval` / inline script；DOM 的 `__TAURI_INTERNALS__.invoke` 可用，开样张后
+  `feature-tour.md` 正常显示。启动后及打开样张期间 `securitypolicyviolation` 事件为 **0**，
+  KaTeX 2 个（1 display）、SVG 4 个（含 Mermaid 的图），字体资源同源加载，样式变量与 75 个
+  inline style 正常生效。
+- 测完已删掉临时的调试参数并检查最终 exe **不含** `remote-debugging-port=9222`；最终 exe 再于
+  主机以样张启动，窗口标题 / UIA 内容正常（可见 `feature-tour.md` 与正文）。
+- `pnpm tauri build` 退出码 0，重新产出 NSIS / MSI；没有改 TS / Rust，`pnpm test` / `pnpm typecheck`
+  重跑全过。**未做**：
+  这次没有在干净 VM 重走四种导出；PDF 打印窗是从独立 loopback HTTP 服务打开的
+  (`WebviewUrl::External`)，不在 Tauri 资源的 CSP 响应路径上，但没有拿新包重测打印对话框。
+  也没有启动 `pnpm tauri dev` 实际验证 HMR 的 dev CSP。签名、自动更新、发布渠道照旧开放。
+
+当前包（CSP 收紧后；替代 §3.31 的哈希）：
+
+| 包                                  | 大小                      | SHA-256                                                            |
+| ----------------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| `nsis/一页如歌_0.1.0_x64-setup.exe` | 13.41 MiB（14,064,047 B） | `3F1AE3269A6F85C61F11E700954C69EFC664DDA99093530020EC5ABCC059498C` |
+| `msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 13.95 MiB（14,626,816 B） | `11843146DB2C3A4F9FA357034DDCB97FC552AFBE789E1244BD7C3C7AA2E0FED0` |
 
 ---
 
@@ -1420,8 +1468,9 @@ README 截图、ADR 同步、CSP、签名与发布渠道仍开。
 
 - 许可证 2026-12-21 已选定为 MITNC-1.0（source-available，非 OSI；§3.30），`LICENSE.txt` 随包；
   第三方依赖 `THIRD_PARTY_NOTICES.txt` 也已生成并随包（§3.31）。
-- README 没有截图 / 动图。
-- ADR §4 里程碑表还停在 M4/M5 未完成的状态，要同步（M5 已完成）。
+- README 有干净 VM 的静态截图 `docs/screenshots/editor.png`，没有动图。
+- ADR §4 已补「实现状态」并记入变更日志（§3.32）。
+- 版本号定为 `0.1.0`，生产 CSP 已启用（§3.33）。
 - ADR §2.3 里关于插件的描述与实现**有出入**（更早的会话已发现）：**改 ADR，不要照着 ADR 改代码**。
 
 ---
@@ -1518,17 +1567,17 @@ git log --oneline -5    # 最上面是本文档的提交；代码基线见下
 git remote -v           # 远端地址（只看，不写进仓库）
 ```
 
-- **代码基线**：`9a5334a`（2026-12-21 生成并随安装器分发第三方 NOTICE；§3.31）。之前的代码提交：
-  `1968346`（采用 MITNC-1.0 并随安装器分发；§3.30）、`a850126`（NSIS 卸载桌面快捷方式锁重试；
+- **代码基线**：`e929f3a`（2026-12-21 启用生产 CSP、单独保留开发 CSP；§3.33）。之前的代码提交：
+  `9a5334a`（生成并随安装器分发第三方 NOTICE；§3.31）、`1968346`（采用 MITNC-1.0 并随安装器分发；§3.30）、`a850126`（NSIS 卸载桌面快捷方式锁重试；
   §3.29）、`c74c279`（安装器主题刷新 + 自动首选非 C 盘目录；§3.28）、`1f2fc20`（Markdown 文件
   专属文档图标；§3.27）、`90ce9bf`（安装时文件关联与中文未命名；§3.26）、`b5671be`（盲测后的
   修复；§3.25）、`4a0392a`（真机报告后的修复；§3.24）、`035e0a5`（换折页 M↓ 图标；§3.23）、
   `78b6587`（定名一页如歌 / Pagelira；§3.22）、`d8d9aa3`（M6 切片 ⑧）；其他的提交都是文档：
   `675ecdc`、`0a88285`、`43c6866`、`488cf69`、`95425b2`、`66f07fc`、`40162db`、`f49ba27`、
-  `eea7b04`、`cc0d466`、`e4fb49e`、`6c35697`、`92d301b`、`a6bd65f`、`b524fc3`，以及本文件对应
-  的那条（`git log -1`）。**⑨ 的打包已完成（§3.21）**；干净 VM 的安装、启动、打开样张、四种
-  导出和卸载已在 §3.29 走完；MITNC 与第三方 NOTICE 分别在 §3.30 / §3.31。剩下的是 `RELEASE.md`
-  的发布决策与其余真机手测。
+  `eea7b04`、`cc0d466`、`e4fb49e`、`6c35697`、`92d301b`、`a6bd65f`、`b524fc3`、`d166765`，以及
+  本文件对应的那条（`git log -1`）。**⑨ 的打包已完成（§3.21）**；干净 VM 的安装、启动、打开样张、
+  四种导出和卸载已在 §3.29 走完；MITNC、第三方 NOTICE、README 截图与 ADR 同步、版本号决定与
+  CSP 分别在 §3.30–§3.33。剩下的是 `RELEASE.md` 的发布决策与其余真机手测。
 - **提交风格**：英文祈使句标题 + 空行 + 正文解释「做了什么 / 为什么 / 验收在哪」，与历史一致；
   末尾保留 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
 - **提交前**：`git status --short` 只应包含预期文件；`git diff --check`；prettier 检查见上方。
