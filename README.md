@@ -39,10 +39,14 @@ _一页如歌 with `feature-tour.md` open on a clean Windows 11 machine._
 - Rebindable keyboard shortcuts (defaults follow Typora and VS Code)
 - Chinese and English UI, all copy externalised through i18next
 
-**Not yet**
+**Rich Markdown and writing**
 
-- KaTeX math, Mermaid, footnotes, `==highlight==`, super/subscript, front matter editing, image paste to `./assets/` → **M5**
-- PDF / HTML / DOCX export, focus mode, typewriter mode, spell check, installers → **M6**
+- KaTeX math and display equations, Mermaid diagrams, footnotes, `==highlight==`, super/subscript and
+  editable YAML front matter
+- Syntax-highlighted fenced code (Shiki), `[TOC]` blocks, and image insert / paste / drop into `./assets/`
+- Source-mode multi-cursor, renaming that rewrites its references, focus mode, typewriter mode and a
+  spell-check switch
+- Export to HTML, PDF (through the Windows print dialog), DOCX, or Markdown with a ZIP of its images
 
 ---
 
@@ -82,6 +86,7 @@ The first run compiles the Rust side and takes a few minutes.
 | `pnpm test`      | every package's test suite           |
 | `pnpm typecheck` | `tsc --noEmit` across the workspace  |
 | `pnpm format`    | Prettier write                       |
+| `pnpm notices`   | regenerate `THIRD_PARTY_NOTICES.md`  |
 
 ---
 
@@ -109,7 +114,8 @@ Four rules are enforced by tests rather than by convention:
 3. **i18n coverage.** Identical key sets in both locales, every `t("…")` call resolves to a real key, no hardcoded copy in components, no raw text nodes in JSX.
 4. **LF everywhere.** [`.gitattributes`](.gitattributes) pins line endings — the golden files are compared byte for byte, and `core.autocrlf=true` would otherwise rewrite them on clone and fail the gate on someone else's machine.
 
-Not in place yet, but required by the ADR: Playwright end-to-end tests, and a Chinese-IME manual test pass before each release.
+Not in place yet: Playwright end-to-end tests (a deferred quality investment, not an ADR gate) and a
+completed Chinese-IME manual pass, which is still on the release checklist in [RELEASE](docs/RELEASE.md).
 
 ---
 
@@ -117,7 +123,7 @@ Not in place yet, but required by the ADR: Playwright end-to-end tests, and a Ch
 
 - [ADR-0001 — overall architecture](docs/adr/0001-typora-like-markdown-editor.md) (Chinese): why Tauri over Electron, why Milkdown, what is in and out of v1.0, and the milestone boundaries.
 - [HANDOFF](docs/HANDOFF.md) (Chinese): where the project stands and what to pick up next.
-- [RELEASE](docs/RELEASE.md) (Chinese): the checklist between here and a build that can be handed to someone else — remaining slices, manual checks, licensing, and the decisions only the maintainer can make.
+- [RELEASE](docs/RELEASE.md) (Chinese): the checklist between here and a build that can be handed to someone else — remaining manual checks, release compliance, and the decisions only the maintainer can make.
 - [MANUAL-TEST](docs/MANUAL-TEST.md) (Chinese): the hands-on test script for the 0.1.0 installers — what to click, what to expect, and how to log a failure.
 
 ---
