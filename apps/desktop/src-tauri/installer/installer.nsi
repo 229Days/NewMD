@@ -82,9 +82,11 @@ Var UpdateMode
 Var NoShortcutMode
 Var WixMode
 Var OldMainBinaryName
+Var PreferredInstallDrive
+Var MovedFromInstallDir
 
 Name "${PRODUCTNAME}"
-BrandingText "${COPYRIGHT}"
+BrandingText "一页如歌 · Pagelira ${VERSION}"
 OutFile "${OUTFILE}"
 
 ; We don't actually use this value as default install path,
@@ -139,6 +141,11 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !define MUI_ICON "${INSTALLERICON}"
 !endif
 
+; Warm paper tone and ink-blue copy to match the sidebar/header artwork.
+; (MUI_BGCOLOR is used by the welcome/finish pages and page headers.)
+!define MUI_BGCOLOR "F8F4EC"
+!define MUI_TEXTCOLOR "1D2A45"
+
 ; Installer sidebar image
 !if "${SIDEBARIMAGE}" != ""
   !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
@@ -173,6 +180,8 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 ; Installer pages, must be ordered as they appear
 ; 1. Welcome Page
+!define MUI_WELCOMEPAGE_TITLE "$(installerWelcomeTitle)"
+!define MUI_WELCOMEPAGE_TEXT "$(installerWelcomeText)"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_WELCOME
 
@@ -392,6 +401,7 @@ Function PageLeaveReinstall
 FunctionEnd
 
 ; 5. Choose install directory page
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(installerDirectoryText)"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_DIRECTORY
 
@@ -442,6 +452,10 @@ Var AppStartMenuFolder
 ; Don't auto jump to finish page after installation page,
 ; because the installation page has useful info that can be used debug any issues with the installer.
 !define MUI_FINISHPAGE_NOAUTOCLOSE
+!define MUI_FINISHPAGE_TITLE "$(installerFinishTitle)"
+!define MUI_FINISHPAGE_TEXT "$(installerFinishText)"
+!define MUI_FINISHPAGE_TEXT_LARGE
+!define MUI_FINISHPAGE_RUN_TEXT "$(installerFinishRunText)"
 ; Use show readme button in the finish page as a button create a desktop shortcut
 !define MUI_FINISHPAGE_SHOWREADME
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(createDesktop)"
@@ -526,6 +540,20 @@ LangString fileAssocCheckbox ${LANG_ENGLISH} "Open .md / .markdown files with Pa
 LangString fileAssocOpenWith ${LANG_ENGLISH} "Open with Pagelira"
 LangString fileAssocDescription ${LANG_ENGLISH} "Pagelira — Markdown editor"
 
+; Branded installer copy (both bundled languages).
+LangString installerWelcomeTitle ${LANG_SIMPCHINESE} "欢迎使用一页如歌"
+LangString installerWelcomeText ${LANG_SIMPCHINESE} "中文优先的 Markdown 编辑器。$\r$\n在页面上直接写，需要时切到源码；写完后可导出 HTML、PDF、Word 或 Markdown 压缩包。$\r$\n$\r$\n点击「下一步」继续安装。"
+LangString installerDirectoryText ${LANG_SIMPCHINESE} "安装程序会优先检查其它本地盘：有可用空间时，默认目录是「盘符:\一页如歌」；否则使用当前用户目录。$\r$\n点「浏览(B)...」可自选目录，点「下一步(N)」继续。"
+LangString installerFinishTitle ${LANG_SIMPCHINESE} "一页如歌 · 安装完成"
+LangString installerFinishText ${LANG_SIMPCHINESE} "把一页，写成歌。$\r$\n一页如歌已经可以使用：从开始菜单打开，或把 .md 文件交给它。"
+LangString installerFinishRunText ${LANG_SIMPCHINESE} "立即启动一页如歌"
+LangString installerWelcomeTitle ${LANG_ENGLISH} "Welcome to Pagelira"
+LangString installerWelcomeText ${LANG_ENGLISH} "A Chinese-first Markdown editor.$\r$\nWrite on the page, switch to source when you need it, then export to HTML, PDF, Word, or a Markdown archive.$\r$\n$\r$\nClick Next to continue."
+LangString installerDirectoryText ${LANG_ENGLISH} "The installer prefers another local drive with enough free space: it defaults to [drive]:\一页如歌, or to the current user folder if none is usable.$\r$\nClick Browse... to choose a folder, then Next to continue."
+LangString installerFinishTitle ${LANG_ENGLISH} "Pagelira · Installation complete"
+LangString installerFinishText ${LANG_ENGLISH} "Write a page. Make it sing.$\r$\nPagelira is ready: open it from the Start menu, or hand a .md file to it."
+LangString installerFinishRunText ${LANG_ENGLISH} "Launch Pagelira now"
+
 Function .onInit
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
@@ -547,6 +575,9 @@ Function .onInit
   !endif
 
   !insertmacro SetContext
+
+  StrCpy $PreferredInstallDrive ""
+  StrCpy $MovedFromInstallDir ""
 
   ; Default to registering Markdown associations. Remember an explicit "no"
   ; from a previous install (the page stores it), but treat a fresh install and
@@ -574,9 +605,24 @@ Function .onInit
       ${EndIf}
     !else if "${INSTALLMODE}" == "currentUser"
       StrCpy $INSTDIR "$LOCALAPPDATA\${PRODUCTNAME}"
+      ; Prefer a usable fixed local drive other than the system drive.
+      Call FindPreferredInstallDrive
+      ${If} $PreferredInstallDrive != ""
+        StrCpy $INSTDIR "$PreferredInstallDrive${PRODUCTNAME}"
+      ${EndIf}
     !endif
 
     Call RestorePreviousInstallLocation
+
+    ; A previous install at the old automatic per-user default should not keep
+    ; everyone on C:. Move that case to the preferred drive found above; a
+    ; directory the reader chose (anywhere else) is kept. The old copy is
+    ; removed after the new one is complete (see Section Install).
+    ${If} $PreferredInstallDrive != ""
+    ${AndIf} $INSTDIR == "$LOCALAPPDATA\${PRODUCTNAME}"
+      StrCpy $MovedFromInstallDir "$INSTDIR"
+      StrCpy $INSTDIR "$PreferredInstallDrive${PRODUCTNAME}"
+    ${EndIf}
   ${EndIf}
 
 
@@ -782,6 +828,15 @@ Section Install
 
   ; Save $INSTDIR in registry for future installations
   WriteRegStr SHCTX "${MANUPRODUCTKEY}" "" $INSTDIR
+
+  ; If a previous install was at the old per-user default on the system drive
+  ; and this run moved to the preferred non-system drive (see .onInit), remove
+  ; the old copy only after the new one is complete. Never touch a custom dir.
+  ${If} $MovedFromInstallDir != ""
+  ${AndIf} $MovedFromInstallDir != $INSTDIR
+  ${AndIf} ${FileExists} "$MovedFromInstallDir\${MAINBINARYNAME}.exe"
+    RMDir /r "$MovedFromInstallDir"
+  ${EndIf}
 
   !if "${INSTALLMODE}" == "both"
     ; Save install mode to be selected by default for the next installation such as updating
@@ -1025,6 +1080,41 @@ Function RestorePreviousInstallLocation
   ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
   StrCmp $4 "" +2 0
     StrCpy $INSTDIR $4
+FunctionEnd
+
+; Pick the first fixed local drive after C: where a new "一页如歌" folder
+; can be created and has room for the install. Remove the probe folder
+; immediately; the real directory is created later by the installation.
+; (The FileFunc GetDrives helper was not reliable here on NSIS 3.11 /
+; Unicode — its callback never ran — so the small drive loop is explicit.)
+Function FindPreferredInstallDrive
+  StrCpy $R2 0
+FindPreferredInstallDrive_loop:
+  StrCpy $R0 "DEFGHIJKLMNOPQRSTUVWXYZ"
+  StrCpy $R1 $R0 1 $R2
+  StrCmp $R1 "" FindPreferredInstallDrive_done
+  StrCpy $R6 $WINDIR 1
+  StrCmp $R1 $R6 FindPreferredInstallDrive_next
+  StrCpy $R3 "$R1:\"
+  System::Call 'kernel32::GetDriveTypeW(w "$R3") i .R4'
+  StrCmp $R4 3 0 FindPreferredInstallDrive_next
+
+  ${DriveSpace} "$R3" "/D=F /S=M" $R5
+  IfErrors FindPreferredInstallDrive_next
+  ${If} $R5 >= 200
+  IfFileExists "$R3${PRODUCTNAME}" FindPreferredInstallDrive_use 0
+  ClearErrors
+  CreateDirectory "$R3${PRODUCTNAME}"
+  IfErrors FindPreferredInstallDrive_next
+  RMDir "$R3${PRODUCTNAME}"
+FindPreferredInstallDrive_use:
+  StrCpy $PreferredInstallDrive "$R3"
+  Return
+  ${EndIf}
+FindPreferredInstallDrive_next:
+  IntOp $R2 $R2 + 1
+  Goto FindPreferredInstallDrive_loop
+FindPreferredInstallDrive_done:
 FunctionEnd
 
 Function Skip
