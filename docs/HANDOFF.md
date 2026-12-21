@@ -1,7 +1,7 @@
 # 一页如歌（Pagelira）交接文档（HANDOFF）
 
 > 给下一个 Claude Code 会话用：读完本文件即可接着干，不必重读整个仓库。
-> 更新时间：2026-12-21（第三方 NOTICE、README / ADR、版本决定、CSP）｜ 代码基线：`e929f3a`
+> 更新时间：2026-12-21（第三方 NOTICE、README / ADR、版本决定、CSP 与干净 VM 回归）｜ 代码基线：`e929f3a`
 > ⚠️ 仓库是 **public** 的 —— 任何文档、注释、提交信息里都不要写本机绝对路径、
 > token、密钥、账号。（上一版交接文档里的本机路径已在首次 push 前抹掉，别写回去。）
 >
@@ -1383,8 +1383,8 @@ README 截图、ADR 同步、CSP、签名与发布渠道仍开。
 - 测完已删掉临时的调试参数并检查最终 exe **不含** `remote-debugging-port=9222`；最终 exe 再于
   主机以样张启动，窗口标题 / UIA 内容正常（可见 `feature-tour.md` 与正文）。
 - `pnpm tauri build` 退出码 0，重新产出 NSIS / MSI；没有改 TS / Rust，`pnpm test` / `pnpm typecheck`
-  重跑全过。**未做**：
-  这次没有在干净 VM 重走四种导出；PDF 打印窗是从独立 loopback HTTP 服务打开的
+  重跑全过。**写本节时未做（随后 §3.34 已补）**：
+  没有在干净 VM 重走四种导出；PDF 打印窗是从独立 loopback HTTP 服务打开的
   (`WebviewUrl::External`)，不在 Tauri 资源的 CSP 响应路径上，但没有拿新包重测打印对话框。
   也没有启动 `pnpm tauri dev` 实际验证 HMR 的 dev CSP。签名、自动更新、发布渠道照旧开放。
 
@@ -1394,6 +1394,29 @@ README 截图、ADR 同步、CSP、签名与发布渠道仍开。
 | ----------------------------------- | ------------------------- | ------------------------------------------------------------------ |
 | `nsis/一页如歌_0.1.0_x64-setup.exe` | 13.41 MiB（14,064,047 B） | `3F1AE3269A6F85C61F11E700954C69EFC664DDA99093530020EC5ABCC059498C` |
 | `msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 13.95 MiB（14,626,816 B） | `11843146DB2C3A4F9FA357034DDCB97FC552AFBE789E1244BD7C3C7AA2E0FED0` |
+
+### 3.34 CSP 后的干净 VM 回归：四种导出通过（2026-12-21，文档）
+
+**来源**：补 §3.33 留下的「没有在干净 VM 重走」缺口。从 `Before Pagelira` 检查点启动 VM，
+用**当前最终 NSIS**（`3F1AE326…`）在只有 C 盘的来宾里 `/S` 安装：退出码 0，装在
+`%LOCALAPPDATA%\一页如歌`，`newmd.exe` 产品版本 `0.1.0`，桌面快捷方式在，`LICENSE.txt` 与
+`THIRD_PARTY_NOTICES.txt` 都在。登录 `tester` 后打开桌面上的 `feature-tour.md`，窗口标题正确，
+正文可见（这次没有重装 MSI）。
+
+从样张用快捷键触发四种导出，在 VM 的 `Documents` 得到以下结果（副本和截图留在本机 Hyper-V
+证据目录，不在仓库）：
+
+| 导出         |      大小 | 验证                                                                                                                       |
+| ------------ | --------: | -------------------------------------------------------------------------------------------------------------------------- |
+| HTML         | 397,257 B | 有 `<!doctype html>` 与内嵌 `<style>`                                                                                      |
+| Markdown ZIP |     900 B | 唯一成员 `feature-tour.md`，字节与源文件一致（SHA-256 `BBEA4C7116DF0DFA5B5E384DAFB6EFAC15BC2D490B2E6F2C8949CBB4BECE5931`） |
+| DOCX         |  17,136 B | ZIP 校验通过（`testzip()` None），18 个成员，含 `word/document.xml`                                                        |
+| PDF          | 162,450 B | `%PDF-1.7`，3 页，`%%EOF` 结尾；来自标题为「一页如歌 — 打印」的 WebView2 预览，打印机为 Microsoft Print to PDF             |
+
+HTML / ZIP / DOCX 的保存对话框和 PDF 的「将打印输出另存为」都被实际走过，因此确认新的 CSP
+没有挡住 PDF 打印窗口或导出流程。验证后 `Stop-VM -Force`、恢复 `Before Pagelira` 检查点，
+VM 保持 Off。**未做**：CSP 后未重装 MSI；没有在 Word / 浏览器里逐页检查导出排版，没有实际
+启动 `pnpm tauri dev`。代码和包均未改，哈希仍是 §3.33。
 
 ---
 
@@ -1471,6 +1494,7 @@ README 截图、ADR 同步、CSP、签名与发布渠道仍开。
 - README 有干净 VM 的静态截图 `docs/screenshots/editor.png`，没有动图。
 - ADR §4 已补「实现状态」并记入变更日志（§3.32）。
 - 版本号定为 `0.1.0`，生产 CSP 已启用（§3.33）。
+- CSP 后的最终 NSIS 已在干净 VM 重走四种导出并通过（§3.34）。
 - ADR §2.3 里关于插件的描述与实现**有出入**（更早的会话已发现）：**改 ADR，不要照着 ADR 改代码**。
 
 ---

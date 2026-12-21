@@ -117,7 +117,9 @@ golden             21 个语料，6 个带 .expected.md
 - [ ] **自动更新** —— 接 Tauri updater 还是先手动发版。（ADR-0001 §6 未决问题 2 保持开放。）
 - [ ] **发布渠道** —— GitHub Releases，还是只在本机分发。
 - [ ] **架构与运行时** —— x64 是默认；ARM64 要不要；WebView2 走系统自带还是 bootstrapper。
-- [ ] **安装包验收** —— 见 §2 最后一条；它同时是 ⑨ 的验收。
+- [x] **安装包验收** —— 见 §2 最后一条；它同时是 ⑨ 的验收。2026-12-21 CSP 后又在干净 VM 用
+      最终 NSIS 重走四种导出，HTML / ZIP / DOCX / PDF 全部生成（HANDOFF §3.34）；MSI 沿用
+      §3.29 / §3.31 的安装、卸载与法律文件验收，CSP 后没有重装 MSI。
 - [x] **构建环境** —— MSVC C++ 工具链与 Tauri 打包工具（NSIS 3.11 / WiX 3.14 /
       `nsis_tauri_utils.dll`）都已就位；`pnpm tauri build` 于 2026-12-19 产出 NSIS + MSI，见 HANDOFF §3.21。
 
