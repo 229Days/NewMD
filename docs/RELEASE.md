@@ -19,7 +19,7 @@ pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.36 MiB + MSI 13.86 MiB 已产出（未签名；HANDOFF §3.27）
+pnpm tauri build   ✅ 0 —— NSIS 13.37 MiB + MSI 13.86 MiB 已产出（未签名；HANDOFF §3.28）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -41,9 +41,9 @@ golden             21 个语料，6 个带 .expected.md
 - [x] **⑧ 拼写检查开关**（§2.13）—— `d8d9aa3`。验收仍欠真机：开关生效、刷新后保留；
       界面如实说明「英文有效，中文不适用」（已进 §2 手测表）。
 - [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-20 修完盲测并
-      补文件关联 / 中文未命名，2026-12-21 加专属 Markdown 文件图标后重打包，产出 NSIS
-      `一页如歌_0.1.0_x64-setup.exe`（13.36 MiB）与 MSI `一页如歌_0.1.0_x64_zh-CN.msi`（13.86 MiB）；
-      哈希、缓存与修复见 HANDOFF §3.27 / §3.21。
+      补文件关联 / 中文未命名，2026-12-21 加专属 Markdown 文件图标、安装器主题和自动首选非 C 盘
+      目录后重打包，产出 NSIS `一页如歌_0.1.0_x64-setup.exe`（13.37 MiB）与 MSI
+      `一页如歌_0.1.0_x64_zh-CN.msi`（13.86 MiB）；哈希、缓存与修复见 HANDOFF §3.28 / §3.21。
       **真机验收仍欠**（§2 最后一条）：干净机器上安装、启动、打开文件、四种导出各走一遍、卸载干净。
       验收见 §4 的最后一项。
 

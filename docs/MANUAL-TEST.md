@@ -17,8 +17,8 @@
 
 | 类型 | 文件（仓库相对路径）                                                             | 字节数     | SHA-256                                                            |
 | ---- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,011,525 | `D86A3B1BE87E258DBA36BE2343BEF595866EDD1A39F87EF5324D1D68E3CD9D1B` |
-| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,532,608 | `DD6E022C20903E32F7BBB13CB8D2A61DE5692476D705751BBA92917BDDACC872` |
+| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,014,906 | `852D3A4DF4EB0B11EB7D107F6B8B32D659A375F9C066BF2EADEA4DE74AFDE0EA` |
+| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,532,608 | `FB9B1A53CD61EA585798611078EA802BCF4CF4620C9EBCDFDA1BA15D1D466DB7` |
 
 两个包都**没有代码签名**。SmartScreen 的「Windows 已保护你的电脑」是预期：点「更多信息」→「仍要运行」。
 （这是发行决策，不是这一轮的缺陷；见 RELEASE §4。）
@@ -74,6 +74,12 @@ NewMD-Test\
   - 向导是中文（中文 Windows；其他语言回落英文），页面上写的是「一页如歌」，没有 NewMD；
   - 欢迎页左侧应是深蓝品牌横幅（折页 M↓ + 一页如歌 / Pagelira），后续页顶部是白底小品牌；
     不应再有 Nullsoft 的黑底光盘横幅。
+  - 欢迎 / 目录 / 完成页是暖白纸色 + 墨蓝文案，侧栏有「把一页，写成歌。」；向导底部显示
+    「一页如歌 · Pagelira 0.1.0」，不再是 Nullsoft 的版本行。
+  - 目录页默认：如果机器有除系统盘外、至少 200 MB 可用且可创建的固定本地盘，自动预填
+    `<盘符>:\一页如歌`（本机应是 `D:\一页如歌`）；否则用 `%LOCALAPPDATA%\一页如歌`。
+    旧的自动默认目录（正好是 `%LOCALAPPDATA%\一页如歌`）会被迁到首选盘并清掉旧目录；用户自选的
+    自定义目录保持不动。
   - 目录页之后应有「文件关联」页，复选框「用一页如歌打开 .md / .markdown 文件」默认勾选；
     说明文字写明 Windows 若已有其他默认程序会保留用户的选择。细节验收见 I-08。
   - 按当前用户安装，不该弹管理员 UAC（`RequestExecutionLevel user`）；装完开始菜单出现「一页如歌」；
@@ -94,7 +100,8 @@ NewMD-Test\
     `%APPDATA%\com.pagelira.editor`、`%LOCALAPPDATA%\com.pagelira.editor` 也被删掉。
   - 想保留设置/会话：手动**取消勾选**再卸载；两个 app data 目录仍在是预期。`uninstall.exe /P`
     （passive，没有确认页）也会删除 app data；`/UPDATE` 的更新安装不清数据。
-  - 预期：没有残留进程、快捷方式或卸载项；安装目录 `%LOCALAPPDATA%\一页如歌` 被移除。
+  - 预期：没有残留进程、快捷方式或卸载项；安装目录被移除（新装默认 `D:\一页如歌`，没有其它本地盘时
+    才是 `%LOCALAPPDATA%\一页如歌`）。
 - [ ] **I-05 MSI 安装**（换一份干净快照 / 还原快照）：双击 `一页如歌_0.1.0_x64_zh-CN.msi`。预期：
   - 弹管理员 UAC（`ALLUSERS=1` 的 per-machine 安装），向导是中文，名称是「一页如歌」；
   - 安装成功；应用列表、开始菜单里是「一页如歌 0.1.0」；默认装在 Program Files 下；
