@@ -10,3 +10,8 @@
 *.ico binary
 *.jpg binary
 *.svg text eol=lf
+
+# Verbatim third-party license texts may contain trailing spaces. Keep them
+# byte-for-byte and do not flag them as whitespace errors.
+THIRD_PARTY_NOTICES.md -whitespace
+scripts/third-party-overrides/** -whitespace

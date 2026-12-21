@@ -127,8 +127,9 @@ else. MITNC-1.0 is not an OSI-approved open-source license; its SPDX reference i
 `LicenseRef-MITNC-1.0`.
 
 Both Windows installers place this text in the install directory as `LICENSE.txt`.
-Third-party dependencies remain under their respective licenses. Their notices have not yet been
-consolidated.
+Third-party dependencies remain under their respective licenses. Their copyright and license
+notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), shipped with the installers as
+`THIRD_PARTY_NOTICES.txt`.
 
 ---
 

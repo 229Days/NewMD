@@ -14,7 +14,8 @@
     "tauri": "pnpm --filter @newmd/desktop tauri",
     "typecheck": "pnpm -r --no-bail typecheck",
     "test": "pnpm -r --if-present test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "notices": "node scripts/generate-third-party-notices.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

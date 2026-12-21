@@ -9,3 +9,7 @@
 packages/core/tests/golden/
 
 .claude/
+
+# Generated from installed package license files; re-run `pnpm notices` instead.
+THIRD_PARTY_NOTICES.md
+scripts/third-party-overrides/
