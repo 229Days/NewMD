@@ -1440,7 +1440,8 @@ GitHub Releases 渠道；只做 x64，WebView2 系统已有就用、缺失时由
   `PlatformAdapter.checkForUpdates` / `installUpdate` 调 Tauri，浏览器适配器没有这两个方法，
   整段不显示；`packages/ui/tests/updates.test.tsx` 覆盖了这条状态机。
 - `scripts/make-updater-manifest.mjs` 在签名构建后生成 `release/v<version>/`：
-  `latest.json` + NSIS exe/msi 与各自的 `.sig`（共五个文件，`release/` 已忽略）。清单同时有
+  `latest.json` + NSIS exe/msi 与各自的 `.sig`（`release/` 已忽略；v0.1.0 首次上传后的
+  ASCII 文件名校正见 §3.36）。清单同时有
   `windows-x86_64-nsis`、`windows-x86_64-msi`、`windows-x86_64`（后备指 NSIS）；updater 会按
   已安装包的 bundle 类型选择条目。完整操作（含构建环境变量、版本号同步、上传后验证）写在
   [UPDATER.md](UPDATER.md)。
@@ -1461,8 +1462,8 @@ GitHub Releases 渠道；只做 x64，WebView2 系统已有就用、缺失时由
 the remote`。这是目前没有 GitHub Release（`/releases/latest` 是 404）的预期结果，也证明插件
   已注册、`updater:default` 权限生效、网络与错误状态机跑通。**未做**：真正从旧版下载并安装
   新版的端到端验收（需要先上传首个 Release，再发一个更高版本）；没有为 updater 再跑一遍完整
-  干净 VM 安装/导出。`release/v0.1.0/latest.json` 和五个文件只在本地 generation 目录，**未 push、
-  未上传**。
+  干净 VM 安装/导出。写这段时 `release/v0.1.0/` 只在本地；随后已 push 并把 v0.1.0 发布到
+  GitHub Releases，修正过程见 §3.36。
 - 新增的 38 个 Rust / 1 个 npm 生产依赖重新生成进第三方声明：现为 **295** 个 npm 包版本、
   **280** 个 Rust runtime crate、**287** 份不同许可原文，`THIRD_PARTY_NOTICES.md` 变成
   839,651 B（`§3.31` 的 294/238/253/730,788 B 是加入 updater 前的历史快照）。生成器仍无缺失
@@ -1477,6 +1478,37 @@ the remote`。这是目前没有 GitHub Release（`/releases/latest` 是 404）�
 
 两个 `.sig` 也在各自 `bundle/nsis`、`bundle/msi` 同目录；`release/v0.1.0/` 另有同样四个文件 +
 `latest.json`（全部被 `.gitignore` 排除）。
+
+### 3.36 GitHub Releases v0.1.0 发布与 ASCII asset 名修复（2026-12-21）
+
+**来源**：用户同意继续发布。先把 `main` 从 `0a88285` 推到 `7a830b3`（origin/main 与本地对齐），
+然后 `gh release create v0.1.0` 发布 **公开、已发布、Latest** 的 Release：
+<https://github.com/229Days/NewMD/releases/tag/v0.1.0>。初版上传了 `latest.json`、
+`SHA256SUMS.txt`、两个安装包与两个 `.sig`；Release 备注写了功能、SHA-256、SmartScreen 与
+MITNC-1.0。
+
+**踩坑**：GitHub 会把非 ASCII 的 asset 名压成下划线——上传本地 bundle 原名
+`一页如歌_0.1.0_x64-setup.exe` 后，Release 里实际变成 `_0.1.0_x64-setup.exe`（`.sig`、msi 同样）。
+初版 `latest.json` 的 URL 还是百分号编码的中文原名，下载 404。**没有用户受影响**：当时刚创建
+Release，马上发现并修复。
+
+**修复**：更新 `scripts/make-updater-manifest.mjs`，交给 GitHub 的文件名改用 ASCII 产品名
+`Pagelira_<version>_x64-setup.exe` / `Pagelira_<version>_x64_zh-CN.msi` 及同名 `.sig`；同步生成
+`SHA256SUMS.txt`（含 `latest.json`，共五条）。重新生成 `release/v0.1.0/` 六个文件，用
+`gh release upload --clobber` 覆盖，删除四个下划线开头的中文错误名 asset，并用 `gh release edit`
+把 Release 备注的安装包名也改成 Pagelira。二进制和签名未重新构建（哈希与 §3.35 一致）。
+
+**发布后核验**：
+
+- Release 的六个 asset 是 `latest.json`、`SHA256SUMS.txt`、`Pagelira_0.1.0_x64-setup.exe`(+`.sig`)、
+  `Pagelira_0.1.0_x64_zh-CN.msi`(+`.sig`)；GitHub API 报的 SHA-256 摘要与本地构建一致。
+- `curl -L https://github.com/229Days/NewMD/releases/latest/download/latest.json`：先有一小段
+  GitHub CDN 缓存还回旧版（中文 URL、pub_date 12:55Z）；约几分钟后改为修正后的 `pub_date`
+  13:04:40Z，三个 URL 都是 ASCII `Pagelira_…`。`curl -L -I` 对两个 exe/msi 与两个 `.sig` 及
+  `SHA256SUMS.txt` 都得到 **200**，`Content-Length` 与本地文件一致（14,745,495 / 444 /
+  15,671,296 / 444 / 466）。
+- **未做**：没有构建第二个版本做真实的「0.1.0 → 更高版本」下载安装/重启验收；等下一次发版
+  补上。也没有在这次发布后再跑一遍干净 VM 安装（二进制与 §3.35 相同，只是改了发布 asset 名）。
 
 ---
 
@@ -1556,7 +1588,7 @@ the remote`。这是目前没有 GitHub Release（`/releases/latest` 是 404）�
 - 版本号定为 `0.1.0`，生产 CSP 已启用（§3.33）。
 - CSP 后的最终 NSIS 已在干净 VM 重走四种导出并通过（§3.34）。
 - 内置 Tauri updater、签名钥匙与 GitHub Release 的 manifest 已在 §3.35 / [UPDATER.md](UPDATER.md)；
-  Release 尚未上传，真实更新安装仍未实机验证。
+  v0.1.0 的 GitHub Release 已发布（§3.36）；真实跨版本更新安装仍未实机验证。
 - ADR §2.3 里关于插件的描述与实现**有出入**（更早的会话已发现）：**改 ADR，不要照着 ADR 改代码**。
 
 ---

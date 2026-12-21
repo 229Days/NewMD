@@ -63,22 +63,29 @@ pnpm tauri build
 node scripts/make-updater-manifest.mjs --notes "这一版改了什么"
 ```
 
-得到 `release/v<版本号>/` 里的五个文件：
+得到 `release/v<版本号>/` 里的六个文件：
 
 - `latest.json`（`version`、`notes`、`pub_date`、三个平台条目）
-- `一页如歌_<版本号>_x64-setup.exe` 与同名 `.sig`
-- `一页如歌_<版本号>_x64_zh-CN.msi` 与同名 `.sig`
+- `Pagelira_<版本号>_x64-setup.exe` 与同名 `.sig`
+- `Pagelira_<版本号>_x64_zh-CN.msi` 与同名 `.sig`
+- `SHA256SUMS.txt`（上面五个更新文件的 SHA-256）
 
-在 GitHub 建 `v<版本号>` 的 Release，把**五个文件全上传**并发布为 Latest（不要留成 draft）。
-列表里的 URL 已按 `https://github.com/<repo>/releases/download/v<版本号>/<编码后的文件名>`
-写好；默认仓库是 `229Days/NewMD`，其他 fork 用 `--repo owner/name` 或
+**上传时用 `release/` 里的 Pagelira 命名，不要直接传 `target/release/bundle` 下的中文文件名。**
+GitHub 会把非 ASCII 的 asset 文件名压成下划线（`一页如歌_0.1.0_x64-setup.exe` 会变成
+`_0.1.0_x64-setup.exe`），而清单里的 URL 就会 404；v0.1.0 第一次上传踩过这个坑，已删掉错名
+asset、重新上传并把 `latest.json` 的 URL 改为 ASCII 名。本地 bundle 仍保留产品中文名，只是
+GitHub 上的 asset 改用拉丁名。
+
+在 GitHub 建 `v<版本号>` 的 Release，把**六个文件全上传**并发布为 Latest（不要留成 draft）。
+列表里的 URL 已按 `https://github.com/<repo>/releases/download/v<版本号>/<文件名>` 写好；默认仓库是
+`229Days/NewMD`，其他 fork 用 `--repo owner/name` 或
 `GITHUB_REPOSITORY` 改。`/releases/latest/download/latest.json` 只有在 Release 正式可见后才
 会解析。
 
-发布后从旧版本（例如 0.1.0）的「设置 → 更新」点一次检查并安装。**目前只在构建机上验证了
-检查入口/错误显示和签名产物的生成；因为还没有任何 GitHub Release，真实下载、签名验收和
-安装后的重启尚未走过，首个对外发布时要补这一遍。** 0.1.0 自己检查 0.1.0 应显示「已经是最新
-版本」；实际验证「下载并安装」需要等下一个版本。
+发布后从旧版本（例如 0.1.0）的「设置 → 更新」点一次检查并安装。**2026-12-21 已发布
+[v0.1.0](https://github.com/229Days/NewMD/releases/tag/v0.1.0) 并确认 live 清单/所有 asset
+URL 返回 200；但只在构建机上验证过检查入口/错误显示和签名产物的生成，发布后的同版自查还没有
+在应用里点过。真实下载、签名验收和安装后的重启尚未走过，需要下一个版本才能真正验证。**
 
 ## 边界
 

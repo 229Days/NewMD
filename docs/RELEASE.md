@@ -119,9 +119,12 @@ golden             21 个语料，6 个带 .expected.md
 - [x] **自动更新** —— 2026-12-21 决定内置 **Tauri updater**（`tauri-plugin-updater` 2.13.1）：
       设置面板手动检查，GitHub Releases 的静态 `latest.json`，Minisign 验签 +
       `requireSignedVersion`，Windows passive 安装后自动重启。操作见
-      [UPDATER](UPDATER.md) 与 HANDOFF §3.35。**还没有真实 Release 可做端到端下载/安装验收。**
+      [UPDATER](UPDATER.md) 与 HANDOFF §3.35。v0.1.0 已发布；**还没有更高版本可做端到端下载/
+      安装/重启验收**，等下一次发版补上。
 - [x] **发布渠道** —— 2026-12-21 决定 **GitHub Releases**（公开仓库）。本地已生成带
-      `latest.json` 的 `release/v0.1.0/` 待上传目录；尚未 push / 创建 Release。
+      `latest.json` 的 `release/v0.1.0/` 待上传目录，并已 push、发布
+      <https://github.com/229Days/NewMD/releases/tag/v0.1.0>；6 个 asset 与 live 下载已核验，
+      ASCII 文件名修复见 HANDOFF §3.36。
 - [x] **架构与运行时** —— 2026-12-21 决定只做 **Windows x64**；WebView2 系统已有就用，缺失时
       用当前安装器的 `downloadBootstrapper` 下载。不做 ARM64。
 - [x] **安装包验收** —— 见 §2 最后一条；它同时是 ⑨ 的验收。2026-12-21 CSP 后又在干净 VM 用

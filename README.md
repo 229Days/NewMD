@@ -6,6 +6,8 @@ Built with **Tauri 2** + **React 19** + **TypeScript**. The editor core is plain
 
 **Status:** all six milestone implementations delivered · pre-release acceptance in progress · [design record →](docs/adr/0001-typora-like-markdown-editor.md)
 
+**[Download 0.1.0](https://github.com/229Days/NewMD/releases/tag/v0.1.0)** — Windows x64 installers on GitHub Releases.
+
 ![一页如歌 showing a Markdown document in the light theme](docs/screenshots/editor.png)
 
 _一页如歌 with `feature-tour.md` open on a clean Windows 11 machine._

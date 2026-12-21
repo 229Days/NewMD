@@ -9,8 +9,10 @@
  *   node scripts/make-updater-manifest.mjs [--notes "what changed"] [--repo owner/name]
  *
  * The default output is release/<version>/, which is git-ignored. Upload its
- * five files to the matching GitHub Release and keep the release published
- * (not a draft) so the "latest" download URL resolves.
+ * files to the matching GitHub Release and keep the release published (not a
+ * draft) so the "latest" download URL resolves. GitHub replaces non-ASCII
+ * asset names with underscores, so the staged copies use the Latin product
+ * name (Pagelira) even though the local bundle files keep the Chinese name.
  */
 import {
   copyFileSync,
@@ -20,6 +22,7 @@ import {
   readdirSync,
   writeFileSync,
 } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,13 +53,23 @@ const only = (dir, matches) => {
 const nsisFile = only(nsisDir, (name) => name.endsWith("_x64-setup.exe"));
 const msiFile = only(msiDir, (name) => name.endsWith(".msi"));
 const assets = [
-  { role: "nsis", dir: nsisDir, file: nsisFile },
-  { role: "msi", dir: msiDir, file: msiFile },
+  {
+    role: "nsis",
+    dir: nsisDir,
+    file: nsisFile,
+    uploadName: `Pagelira_${version}_x64-setup.exe`,
+  },
+  {
+    role: "msi",
+    dir: msiDir,
+    file: msiFile,
+    uploadName: `Pagelira_${version}_x64_zh-CN.msi`,
+  },
 ];
 const baseUrl = `https://github.com/${repo}/releases/download/${tag}/`;
 
 const platforms = {};
-for (const { role, dir, file } of assets) {
+for (const { role, dir, file, uploadName } of assets) {
   const installer = join(dir, file);
   const signature = join(dir, `${file}.sig`);
   if (!existsSync(installer) || !existsSync(signature)) {
@@ -66,7 +79,7 @@ for (const { role, dir, file } of assets) {
   if (signatureText === "") throw new Error(`Empty signature: ${signature}`);
   platforms[`windows-x86_64-${role}`] = {
     signature: signatureText,
-    url: baseUrl + encodeURIComponent(file),
+    url: baseUrl + encodeURIComponent(uploadName),
   };
 }
 // An unpackaged dev run has no patched bundle type, so it falls back to the
@@ -75,9 +88,11 @@ platforms["windows-x86_64"] = platforms["windows-x86_64-nsis"];
 
 const stage = join(ROOT, "release", tag);
 mkdirSync(stage, { recursive: true });
-for (const { dir, file } of assets) {
-  copyFileSync(join(dir, file), join(stage, file));
-  copyFileSync(join(dir, `${file}.sig`), join(stage, `${file}.sig`));
+const staged = [];
+for (const { dir, file, uploadName } of assets) {
+  copyFileSync(join(dir, file), join(stage, uploadName));
+  copyFileSync(join(dir, `${file}.sig`), join(stage, `${uploadName}.sig`));
+  staged.push(uploadName, `${uploadName}.sig`);
 }
 const manifest = {
   version,
@@ -87,6 +102,13 @@ const manifest = {
 };
 const manifestPath = join(stage, "latest.json");
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+const checksumLines = [...staged, "latest.json"].map((name) => {
+  const digest = createHash("sha256")
+    .update(readFileSync(join(stage, name)))
+    .digest("hex");
+  return `${digest.toUpperCase()}  ${name}`;
+});
+writeFileSync(join(stage, "SHA256SUMS.txt"), `${checksumLines.join("\n")}\n`, "utf8");
 
 console.log(`wrote ${manifestPath}`);
 console.log(`platforms: ${Object.keys(platforms).join(", ")}`);

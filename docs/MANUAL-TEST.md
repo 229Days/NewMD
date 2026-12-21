@@ -25,10 +25,10 @@
 两个包装完后，安装目录里都应有 `LICENSE.txt`（MIT + NO CLAUDE License，MITNC-1.0）与
 `THIRD_PARTY_NOTICES.txt`（第三方软件声明）；卸载时一并移除。
 
-内置更新在「设置 → 更新」：未发 GitHub Release 时点「检查更新」会显示
-`更新失败：Could not fetch a valid release JSON from the remote`；上传
-`latest.json` 后，同版 0.1.0 应显示「已经是最新版本」。真实下载安装待下一个版本验证，步骤见
-[UPDATER.md](UPDATER.md)。
+内置更新在「设置 → 更新」：当前 v0.1.0 Release 已发布，同版 0.1.0 点「检查更新」应显示
+「已经是最新版本」。没有 Release 或网络不可达时才会显示
+`更新失败：Could not fetch a valid release JSON from the remote`。真实下载安装待下一个版本验证，
+步骤见 [UPDATER.md](UPDATER.md)。
 
 把两个包拷到被测机器上，用 PowerShell 校验：
 
