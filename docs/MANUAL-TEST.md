@@ -17,11 +17,12 @@
 
 | 类型 | 文件（仓库相对路径）                                                             | 字节数     | SHA-256                                                            |
 | ---- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,015,270 | `8F00B837340F52C9BAC6765996EC39E7392D74312DCF954E2AA09CD4BB2163C3` |
-| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,532,608 | `2B6ED92F412EBE76EDA1905C8B19559B0785236BF4A233D29EACB751877AF34F` |
+| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,017,170 | `47EAA553D152780A8BA51B3B9DCDEC6D3E08A6C67DA5F73EBBE53139B47BD975` |
+| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,532,608 | `7D6D1108FAECA6E03F19BD10AB3B72A5F3FA3B6B374327BB7A8EBBF2A22D35F2` |
 
 两个包都**没有代码签名**。SmartScreen 的「Windows 已保护你的电脑」是预期：点「更多信息」→「仍要运行」。
 （这是发行决策，不是这一轮的缺陷；见 RELEASE §4。）
+两个包装完后，安装目录里都应有 `LICENSE.txt`（MIT + NO CLAUDE License，MITNC-1.0）；卸载时一并移除。
 
 把两个包拷到被测机器上，用 PowerShell 校验：
 

@@ -126,6 +126,7 @@ described in the license. It allows commercial use, modification, and redistribu
 else. MITNC-1.0 is not an OSI-approved open-source license; its SPDX reference is
 `LicenseRef-MITNC-1.0`.
 
+Both Windows installers place this text in the install directory as `LICENSE.txt`.
 Third-party dependencies remain under their respective licenses. Their notices have not yet been
 consolidated.
 

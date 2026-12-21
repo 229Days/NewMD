@@ -19,7 +19,7 @@ pnpm typecheck     core / export / ui / desktop 四处 tsc --noEmit 全 0
 prettier --check   全绿（packages 与 docs 两处）
 cargo check        0
 pnpm build         0（chunk 体积警告是已知的，见 §6）
-pnpm tauri build   ✅ 0 —— NSIS 13.37 MiB + MSI 13.86 MiB 已产出（未签名；HANDOFF §3.29）
+pnpm tauri build   ✅ 0 —— NSIS 13.37 MiB + MSI 13.86 MiB 已产出（未签名；HANDOFF §3.30）
 golden             21 个语料，6 个带 .expected.md
 ```
 
@@ -43,7 +43,7 @@ golden             21 个语料，6 个带 .expected.md
 - [x] **⑨ 打包安装**（§2.15）—— `pnpm tauri build` 在 vcvars64 环境通过；2026-12-20 修完盲测并
       补文件关联 / 中文未命名，2026-12-21 加专属 Markdown 文件图标、安装器主题和自动首选非 C 盘
       目录后重打包，产出 NSIS `一页如歌_0.1.0_x64-setup.exe`（13.37 MiB）与 MSI
-      `一页如歌_0.1.0_x64_zh-CN.msi`（13.86 MiB）；哈希、缓存与修复见 HANDOFF §3.29 / §3.21。
+      `一页如歌_0.1.0_x64_zh-CN.msi`（13.86 MiB）；哈希、缓存与修复见 HANDOFF §3.30 / §3.29 / §3.21。
       干净 Hyper-V Windows 11 26H2 VM 的 NSIS / MSI 安装、启动、打开样张、四种导出和卸载已走，
       见 HANDOFF §3.29 与下方「安装包」项。
 
@@ -87,14 +87,18 @@ golden             21 个语料，6 个带 .expected.md
 
 ## 3. 发布合规与身份
 
-- [ ] **`LICENSE`** —— 仓库是 public 的，却没有许可文件。发布前必须补（选一个，MIT / Apache-2.0）。
+- [x] **`LICENSE`** —— 2026-12-21 采用 **MIT + NO CLAUDE License（MITNC-1.0）**，版权人
+      `Pagelira contributors`（HANDOFF §3.30）。它是 **source-available、非 OSI 开源**；不能改成
+      “MIT”或“Open Source”。`LICENSE.txt` 已随 NSIS / MSI 安装到安装目录，卸载器会一并删掉；
+      package / Cargo 元数据与 README 已同步。
 - [x] **产品名与图标** —— 产品名 2026-12-19 定为**一页如歌**（拉丁名 **Pagelira**，中文优先；
       HANDOFF §3.22）；同日图标定为折页 + Markdown 的 **M↓**（§3.23），旧蓝圆 M 已换掉。
 - [ ] **版本号** —— 现在是 `0.1.0`；发第一个可安装版本前决定是 `0.1.0` 还是 `1.0.0`。
 - [ ] **README** —— 补截图（当前明确写着「UI 已变，图过期」），更新 Known gaps。
 - [ ] **ADR 同步** —— §4 里程碑表还停在 M4/M5 未完成的状态（HANDOFF §5.3）。
 - [ ] **第三方许可** —— Milkdown / CodeMirror / ProseMirror / Shiki / KaTeX / Mermaid / docx / zip
-      都是 MIT 类许可，发布物里要有致谢或 NOTICE。
+      都是 MIT 类许可，发布物里要有致谢或 NOTICE；我们自己的 LICENSE 已随包装好，但第三方 notice
+      还没整理（README 也写着尚未整理）。
 - [ ] **CSP** —— `tauri.conf.json` 里 `"csp": null`；发布前收紧，确认没有远程内容加载。
 
 ---
