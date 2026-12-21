@@ -17,8 +17,8 @@
 
 | 类型 | 文件（仓库相对路径）                                                             | 字节数     | SHA-256                                                            |
 | ---- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 13,985,060 | `1E72CB57086530E7EC87372E0E1BD2C6E17782568B8482CCE101562E3AD65C6D` |
-| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,503,936 | `3E7FEBB946F2D6EB6F41A5840522B33496B7F0358AB2DED2C08BBCD6B4F5BBD7` |
+| NSIS | `apps/desktop/src-tauri/target/release/bundle/nsis/一页如歌_0.1.0_x64-setup.exe` | 14,011,525 | `D86A3B1BE87E258DBA36BE2343BEF595866EDD1A39F87EF5324D1D68E3CD9D1B` |
+| MSI  | `apps/desktop/src-tauri/target/release/bundle/msi/一页如歌_0.1.0_x64_zh-CN.msi`  | 14,532,608 | `DD6E022C20903E32F7BBB13CB8D2A61DE5692476D705751BBA92917BDDACC872` |
 
 两个包都**没有代码签名**。SmartScreen 的「Windows 已保护你的电脑」是预期：点「更多信息」→「仍要运行」。
 （这是发行决策，不是这一轮的缺陷；见 RELEASE §4。）
@@ -115,6 +115,11 @@ NewMD-Test\
     原程序，双击仍打开原程序是 Windows 8+ 的保护，不是安装失败。到「设置 → 应用 → 默认应用」
     按文件类型把 `.md` / `.markdown` 选成「一页如歌」（或右键 → 打开方式 → 选一页如歌 → 始终使用）。
     如果之前没有默认，安装后双击 `.md` 应直接由一页如歌打开。
+  - 设为一页如歌默认后，桌面 / 资源管理器里的 `.md` 文件图标应是**奶白折页 + 墨蓝 M↓ 小徽章**
+    （`markdown-document.ico`）：不是 Windows 通用空白折角页，也不是软件本身的墨蓝大圆角图标。
+    若刚改过默认仍显示旧图标，重启资源管理器或注销再登录一次（Windows 图标缓存）。
+    `DefaultIcon` 可核对 `HKCU\Software\Classes\Pagelira.Markdown\DefaultIcon`，应是安装目录的
+    `markdown-document.ico,0`；MSI 则是 `HKLM\Software\Classes\一页如歌.md\DefaultIcon`。
   - 取消勾选框再安装：一页如歌注册的默认应恢复为安装前的备份值，Pagelira 的 ProgID /
     OpenWithProgids / RegisteredApplications 项应删除；再勾选安装应恢复。
   - 卸载时（默认勾选「删除应用程序数据」）文件关联也应移除。
