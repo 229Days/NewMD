@@ -4,7 +4,11 @@
 
 Built with **Tauri 2** + **React 19** + **TypeScript**. The editor core is plain web code with no Tauri dependency, so it also runs in a browser.
 
-**Status:** milestone 4 of 6 complete · active development · [design record →](docs/adr/0001-typora-like-markdown-editor.md)
+**Status:** all six milestone implementations delivered · pre-release acceptance in progress · [design record →](docs/adr/0001-typora-like-markdown-editor.md)
+
+![一页如歌 showing a Markdown document in the light theme](docs/screenshots/editor.png)
+
+_一页如歌 with `feature-tour.md` open on a clean Windows 11 machine._
 
 ---
 
@@ -137,5 +141,4 @@ notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), shipped with th
 
 - No end-to-end test infrastructure yet.
 - Installers (NSIS and MSI) are produced by `pnpm tauri build`, but they are not code-signed.
-- No screenshots in this README; the UI has moved on since the last capture.
 - Bundle size: the main chunk is over 500 kB.

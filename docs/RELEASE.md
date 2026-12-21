@@ -95,8 +95,11 @@ golden             21 个语料，6 个带 .expected.md
 - [x] **产品名与图标** —— 产品名 2026-12-19 定为**一页如歌**（拉丁名 **Pagelira**，中文优先；
       HANDOFF §3.22）；同日图标定为折页 + Markdown 的 **M↓**（§3.23），旧蓝圆 M 已换掉。
 - [ ] **版本号** —— 现在是 `0.1.0`；发第一个可安装版本前决定是 `0.1.0` 还是 `1.0.0`。
-- [ ] **README** —— 补截图（当前明确写着「UI 已变，图过期」），更新 Known gaps。
-- [ ] **ADR 同步** —— §4 里程碑表还停在 M4/M5 未完成的状态（HANDOFF §5.3）。
+- [x] **README** —— 2026-12-21 用干净 VM 的 `feature-tour.md` 画面补了
+      [编辑器截图](screenshots/editor.png)；状态改为六项里程碑实现已交付、发布验收进行中；
+      Known gaps 删掉「没有截图」（HANDOFF §3.32）。
+- [x] **ADR 同步** —— 2026-12-21 在 ADR-0001 §4 补「实现状态」并记入变更日志：M1–M6 交付物已
+      实现、M6 切片收口；同时明确这**不等于验收全绿**（HANDOFF §3.32）。
 - [x] **第三方许可** —— 2026-12-21 生成 `THIRD_PARTY_NOTICES.md`：294 个 npm 生产包版本、238 个
       Rust runtime crate 版本、253 份去重许可原文，附 8 个 tarball 缺 license 文件的上游补充
       （HANDOFF §3.31）。`THIRD_PARTY_NOTICES.txt` 与 `LICENSE.txt` 一起由 NSIS / MSI 安装到

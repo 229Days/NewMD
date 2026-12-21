@@ -1,7 +1,7 @@
 # 一页如歌（Pagelira）交接文档（HANDOFF）
 
 > 给下一个 Claude Code 会话用：读完本文件即可接着干，不必重读整个仓库。
-> 更新时间：2026-12-21（干净 Windows 11 虚拟机验收、MITNC-1.0 许可证、第三方 NOTICE）｜ 代码基线：`9a5334a`
+> 更新时间：2026-12-21（第三方 NOTICE、README 截图 / ADR 同步）｜ 代码基线：`9a5334a`
 > ⚠️ 仓库是 **public** 的 —— 任何文档、注释、提交信息里都不要写本机绝对路径、
 > token、密钥、账号。（上一版交接文档里的本机路径已在首次 push 前抹掉，别写回去。）
 >
@@ -1329,6 +1329,23 @@ License（不是 Non-Commercial）。官方仓库：<https://github.com/the-shop
 
 **未做**：没有做外部律师的逐条合规审查；包级 notice 可复核但不是对每个 crate 的专利 / 法域结论。
 README 截图、ADR 同步、CSP、签名与发布渠道仍开。
+
+### 3.32 README 截图与 ADR 状态同步（2026-12-21，文档）
+
+**来源**：继续发布合规顺序，收 README 与 ADR 的过时项。**不改代码 / 安装包**，所以包哈希仍是
+§3.31 的 `70EC792E…` / `BCB89995…`，没有重打包。
+
+- **README**：将顶部 Status 从 “milestone 4 of 6 complete” 改为「六项里程碑实现已交付，发布验收
+  进行中」；在开头放入 `docs/screenshots/editor.png`（1307×713、72,901 B，SHA-256
+  `259FBF2E15BA423F7E9FF27D34A9A4ADB767F3E7D94E23A856BAC1E8C115BFEF`）。图取自本次干净 VM 的
+  MSI 验收画面（`一页如歌 — feature-tour.md` 的真实渲染，去掉 VM 连接器边框）；Known gaps 删掉
+  「没有截图，UI 已变」的旧说明。
+- **ADR-0001 §4**：里程碑计划表下补「实现状态（2026-12-21）」：M1–M6 交付物均已实现、M6 的
+  ①–⑨ 切片收口；0.1.0 的 NSIS / MSI 已产出，干净 Win11 VM 过了安装、启动、打开样张、NSIS
+  四种导出与卸载，MITNC 与第三方 NOTICE 已随包（指向 §3.29–§3.31）。同时写明这些
+  **不把 `RELEASE.md` §2 的手测项和未决发布决定当已完成**。§7 变更记录加了同日一条。
+- `docs/RELEASE.md` 的 **README** 与 **ADR 同步** 两项已勾选，说明见本节。Prettier 检查通过；
+  其余发布项（CSP、版本号、签名、渠道等）仍照清单开放。
 
 ---
 
